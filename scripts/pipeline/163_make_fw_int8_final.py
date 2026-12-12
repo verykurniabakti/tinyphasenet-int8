@@ -1,5 +1,5 @@
 """
-Step 163 (answer to the advisor, comparable ESP32-S3 measurement): firmware input for FINAL full INT8 (models/quant_spectrum/1ch_int8_seed42.tflite, 159_) and final 16x8 seed 42 in ONE board session.
+Step 163 (comparable ESP32-S3 measurement): firmware input for FINAL full INT8 (models/quant_spectrum/1ch_int8_seed42.tflite, 159_) and final 16x8 seed 42 in ONE board session.
 Does not change files in the repository: the headers are written to the include directory of a COPY of the firmware project given as an argument. The test data and procedure are the same as 88_make_fw_seed_inputs.py (100 STEAD windows, scaled int16 trace).
 Replaces: tinyphasenet_int8_model.h, tinyphasenet_16x8_model.h, and HW_THR_INT8, HW_PY_INT8, HW_THR_16X8, HW_PY_16X8 in hw_eval_stead.h (base file: the copy of hw_eval_stead.h in the target directory).
 Usage: python 163_make_fw_int8_final.py <include directory of the copy> [seed; default 42]

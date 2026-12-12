@@ -1,5 +1,5 @@
 """
-Step 191 (device manuscript, Q, methodology improvement stage 4): firmware headers for the STANDARD-CONVOLUTION Float32 models on the ESP32-S3, the counterpart of 170_make_fw_float32.py
+Step 191: firmware headers for the STANDARD-CONVOLUTION Float32 models on the ESP32-S3, the counterpart of 170_make_fw_float32.py
 for the depthwise separable models. One channel: models/ablation_final/standard_seed<S>.keras (plain Conv1D, 76,195 parameters); three channels: models/ablation_final/pn_seed<S>.keras
 (PhaseNet with plain Conv1D, 269,675 parameters). The training recipe is the same as the depthwise separable models (89_train_ablation_final.py).
 Input: the SAME 100 STEAD test windows as 170_ (select() in 10_make_hw_eval_inputs.py, random_state=C.SEED; 50 earthquakes + 50 noise), the same preprocessing procedure (163_ one channel, 165_ three channels), stored as int16 with one global scale and dequantized on the board.

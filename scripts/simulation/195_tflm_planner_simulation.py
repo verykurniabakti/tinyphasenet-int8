@@ -1,5 +1,5 @@
 """
-Step 195 (device manuscript, Q, arena tracing): simulation of the TensorFlow Lite Micro greedy memory planner (GreedyMemoryPlanner) on the Float32 TFLite graphs of the four models
+Step 195 (arena tracing): simulation of the TensorFlow Lite Micro greedy memory planner (GreedyMemoryPlanner) on the Float32 TFLite graphs of the four models
 (one channel and three channels; depthwise separable and standard convolution), to explain why the measured arena of the three-channel standard model (489.8 KB) is larger than that of its depthwise counterpart (399.7 KB)
 although the activation lower bound is the same (384 KB).
 Algorithm imitated (esp-tflite-micro, tensorflow/lite/micro/memory_planner/greedy_memory_planner.cc and micro_allocation_info.cc): buffer = non-constant tensor (model input and operator outputs),

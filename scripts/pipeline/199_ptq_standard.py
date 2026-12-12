@@ -1,5 +1,5 @@
 """
-Step 199 (companion compression manuscript, stage 2.1): post-training quantization of the STANDARD-CONVOLUTION MODEL (16x8, full INT8, per-channel W4A8 emulation with MSE clipping), one channel and three channels, seeds 42-44.
+Step 199: post-training quantization of the STANDARD-CONVOLUTION MODEL (16x8, full INT8, per-channel W4A8 emulation with MSE clipping), one channel and three channels, seeds 42-44.
 Goal: close the limitation "there is no quantized standard model" and test whether depthwise separable is more fragile to quantization than standard convolution (difference against Float32 of the SAME model, paired per seed).
 The same protocol as the depthwise counterpart: conversion and calibration from 161_ (300 STEAD training windows, seed C.SEED; symmetric per-channel weights; per-tensor activations), the maximum-F1 threshold from the STEAD validation for each model and format (04_evaluate.pick_threshold),
 flat windows dropped (metrics.json), evaluation on STEAD test, INSTANCE, ETHZ, TXED; P and S picking the same as 197_ (Recall@0.1 s and @0.5 s). Standard models: one channel models/ablation_final/standard_seed<N>.keras, three channels pn_seed<N>.keras.

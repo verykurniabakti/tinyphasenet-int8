@@ -1,5 +1,5 @@
 """
-Step 151 (answer to the advisor, three stages on THREE CHANNELS E,N,Z): 16x8 post-training quantization (int16 activations, int8 weights) for the 3-channel <variant> model, seeds 42-44 (models/ablation_final/<variant>_seed<N>.keras; variant 'pndw' = depthwise separable PhaseNet),
+Step 151 (three stages on THREE CHANNELS E,N,Z): 16x8 post-training quantization (int16 activations, int8 weights) for the 3-channel <variant> model, seeds 42-44 (models/ablation_final/<variant>_seed<N>.keras; variant 'pndw' = depthwise separable PhaseNet),
 same calibration recipe as 87_quantize_16x8_final.py (300 random windows of the STEAD train split, seed C.SEED; windows cut and normalized as in the training of 89_). Window evaluation (STEAD test, INSTANCE, ETHZ, TXED) with the STEAD val threshold
 for Float32 and 16x8 respectively (protocol 87_/90_, filtered windows), decision agreement and score difference. The 3-channel windows are large (0.7 GB per set): one set at a time, the model loaded once.
 Usage: python 151_quantize_3ch_16x8.py [variant=pndw] [seed ...]. Output: models/final_16x8_<variant>/seed<N>.tflite, results/final/quant16x8_<variant>_per_seed.json

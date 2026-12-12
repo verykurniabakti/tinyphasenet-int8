@@ -86,7 +86,7 @@ void powerSamplerTask(void*) {
       g_sum_mW[before] += p;
       g_n[before]++;
     }
-    vTaskDelay(1);  // beri giliran IDLE0 (task watchdog); FreeRTOS 1000 Hz
+    vTaskDelay(1);  // yield to IDLE0 (task watchdog); FreeRTOS 1000 Hz
   }
   vTaskDelete(NULL);
 }

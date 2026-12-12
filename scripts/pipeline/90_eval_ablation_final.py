@@ -23,7 +23,7 @@ CFG = {'nofilter': ([f'models/svariants/s10_w1_seed{s}.keras' for s in range(42,
        'pn': ([f'models/ablation_final/pn_seed{s}.keras' for s in (42, 43, 44)], 3, True),
        'pndw': ([f'models/ablation_final/pndw_seed{s}.keras' for s in (42, 43, 44)], 3, True)}
 paths, ch, pf = CFG[group]
-paths = [p for p in paths if os.path.exists(p)]   # only the seeds that have been trained (the advisor's question: pilot seed 42, then 43 and 44)
+paths = [p for p in paths if os.path.exists(p)]   # only the seeds that have been trained (seed 42 was trained first, then 43 and 44)
 SET_NAMES = ['stead_val', 'stead_test', 'instance_test', 'ethz_test', 'txed_test']
 
 

@@ -1,5 +1,5 @@
 """
-Step 161 (answer to the advisor, viable 4-bit quantization): W4A8 with PER-CHANNEL 4-bit weights (not per tensor as in 159_), three seeds, two model families.
+Step 161 (viable 4-bit quantization): W4A8 with PER-CHANNEL 4-bit weights (not per tensor as in 159_), three seeds, two model families.
 The scheme was FIXED BEFORE seeing the test results (pre-registration): main = 'pcmse' (symmetric -7..7 per output channel, the scale chosen per channel with the minimum squared error over 36 clipping candidates 0.30..1.00 times the maximum absolute value).
 The other variants are reported as complements: 'pc' (per channel without clipping optimization) and 'pcmse_mix' (pcmse, but the first layer and the output layer prob_output stay 8-bit per channel). The naive per-tensor scheme of 159_ ('w4a8') is kept as a reference.
 Channel axis: depthwise_kernel (k, in, 1) -> axis 1; pointwise_kernel and Conv1D kernel (k, in, out) -> axis 2; Conv1DTranspose kernel (k, out, in) -> axis 1. Bias and BN are not changed.

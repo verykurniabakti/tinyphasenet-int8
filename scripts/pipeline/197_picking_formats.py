@@ -1,5 +1,5 @@
 """
-Step 197 (companion compression manuscript): arrival-time (picking) accuracy of P and S for ALL models and formats: one channel and three channels; standard-convolution Float32, depthwise separable Float32, 16x8, full INT8,
+Step 197: arrival-time (picking) accuracy of P and S for ALL models and formats: one channel and three channels; standard-convolution Float32, depthwise separable Float32, 16x8, full INT8,
 W4A8 (emulation, per-channel MSE clipping); seeds 42, 43, 44; datasets STEAD test, INSTANCE, ETHZ, TXED. The same protocol as 84_picking_final.py (one-channel Float32, 10 seeds):
 'fired' = maximum P probability >= the threshold chosen on the STEAD validation for that model and format; arrival time = sample of the maximum probability of the P (or S) channel;
 Recall@0.1 s and @0.5 s over ALL earthquake windows (P) or windows with S inside the window (S, only STEAD and TXED); mean and standard deviation of the residual only from picks with |residual| < 0.5 s.

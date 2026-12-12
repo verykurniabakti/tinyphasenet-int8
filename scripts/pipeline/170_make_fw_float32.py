@@ -1,5 +1,5 @@
 """
-Step 170 (answer to the advisor, Appendix E: Float32 row on the ESP32-S3): Float32 TFLite model, one channel (models/svariants/s10_w1_seed42.keras) and three channels (models/ablation_final/pndw_seed42.keras), input of the SAME 100 STEAD windows as
+Step 170 (Float32 row on the ESP32-S3): Float32 TFLite model, one channel (models/svariants/s10_w1_seed42.keras) and three channels (models/ablation_final/pndw_seed42.keras), input of the SAME 100 STEAD windows as
 the INT8/16x8 measurements (163_ for one channel, 165_ for three channels), and the Python Float32 scores for the on-board decision comparison.
 The input is stored as int16 with ONE global scale (Flash size: three channels 100 x 9216 floats = 3.7 MB does not fit in the 3 MB partition) and dequantized on the board. The Python score is computed on the input that has ALREADY been dequantized,
 so that the board and Python use identical float inputs. Threshold = thr_fp32 from results/final/quant16x8_per_seed.json (one channel) and quant16x8_pndw_per_seed.json (three channels), seed 42.

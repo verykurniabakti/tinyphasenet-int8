@@ -1,5 +1,5 @@
 """
-Step 230 (companion compression manuscript: ESP32-S3 measurement of the STANDARD-convolution model, 16x8 and INT8): firmware input for the quantized standard PhaseNet
+Step 230 (ESP32-S3 measurement of the STANDARD-convolution model, 16x8 and INT8): firmware input for the quantized standard PhaseNet
 (models/quant_standard/{1ch,3ch}_standard_{q16x8,int8}_seed<N>.tflite, made by 199_; threshold from results/final/ptq_standard_3seed.json).
 Writes to the include directory of a COPY of the firmware project (argument), with the same FILE AND SYMBOL NAMES as the TinyPhaseNet variants, so that the envs int8, 16x8, 3ch_int8, 3ch_16x8 in platformio.ini can be used unchanged:
   one channel: tinyphasenet_int8_model.h, tinyphasenet_16x8_model.h, and HW_THR_*/HW_PY_* in hw_eval_stead.h (procedure of 163_; the copy of hw_eval_stead.h in the target directory is the base)

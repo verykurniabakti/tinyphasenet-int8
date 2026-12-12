@@ -1,6 +1,6 @@
-# Tabel partisi dengan aplikasi 6 MB (flash 8 MB), untuk firmware model konvolusi standar tiga kanal Float32
-# (model 1,07 MB + 100 jendela int16 1,84 MB + runtime melebihi partisi 3 MB di huge_app.csv). Pakai dengan mengganti
-# huge_app.csv di SALINAN proyek sebelum build (CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="huge_app.csv" di sdkconfig.defaults).
+# Partition table with a 6 MB application (8 MB flash), for the firmware of the standard-convolution three-channel Float32 model
+# (model 1.07 MB + 100 int16 windows 1.84 MB + runtime exceed the 3 MB partition of huge_app.csv). Use it by replacing
+# huge_app.csv in a COPY of the project before building (CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="huge_app.csv" in sdkconfig.defaults).
 # Name,   Type, SubType, Offset,  Size, Flags
 nvs,      data, nvs,     0x9000,  0x5000,
 otadata,  data, ota,     0xe000,  0x2000,

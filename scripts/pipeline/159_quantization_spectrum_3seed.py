@@ -1,5 +1,5 @@
 """
-Step 159 (answer to the advisor, correction of the quantization-spectrum table): one script that produces ALL the numbers of the spectrum table with code that matches the claims of the manuscript, for seeds 42, 43, 44.
+Step 159 (quantization-spectrum table): one script that produces ALL the numbers of the spectrum table with code that matches the claims of the manuscript, for seeds 42, 43, 44.
 Model families: 1 channel (TinyPhaseNet: models/svariants/s10_w1_seed<N>.keras; standard: models/ablation_final/standard_seed<N>.keras) and 3 channels (depthwise PhaseNet: models/ablation_final/pndw_seed<N>.keras; retrained PhaseNet: pn_seed<N>.keras;
 official PhaseNet through phasenet_keras.load_official_weights).
 Stages: fp32 (TFLite float), 16x8 (files from 87_/151_), FULL INT8 (int8 weights and activations, int8 input and output, representative dataset of the same 300 STEAD training windows as 87_/151_), and W4A8 (simulation: the weights of tensors with ndim>=2

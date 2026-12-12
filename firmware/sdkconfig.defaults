@@ -25,18 +25,17 @@ CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="huge_app.csv"
 
 # QIO flash: the generated sdkconfig uses DIO mode (2 data lines),
 # although the PlatformIO board manifest esp32-s3-devkitc-1 itself already says qio@80m
-# and the N8 module (GD25Q64) supports it. KDE streams ~264 KB of reference vectors
-# int8 from flash on every repetition (gathered access via g_keep_dims -> many
-# cache misses); QIO has ~2x the flash read bandwidth of DIO. The 80 MHz frequency is already
+# and the N8 module (GD25Q64) supports it. Reading constant data from flash is faster
+# with QIO (about 2x the flash read bandwidth of DIO). The 80 MHz frequency is already
 # right in the generated file, only its mode needs to change.
 CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
 
 # Global "performance" optimization (-O2). Without it sdkconfig uses -Og (debug), and the global -Og
 # flag appears AFTER the -O3 of the esp-tflite-micro component on the compile line, so
-# seluruh kernel TFLM/ESP-NN sebenarnya dikompilasi -Og (terlihat di compile_commands.json).
+# all TFLM/ESP-NN kernels were actually compiled with -Og (visible in compile_commands.json).
 CONFIG_COMPILER_OPTIMIZATION_PERF=y
 
-# Dukungan PSRAM/SPIRAM (ESP32-S3 Octal PSRAM 8MB)
+# PSRAM/SPIRAM support (ESP32-S3 octal PSRAM, 8 MB)
 CONFIG_ESP32S3_SPIRAM_SUPPORT=y
 CONFIG_SPIRAM_MODE_OCT=y
 CONFIG_SPIRAM_TYPE_AUTO=y

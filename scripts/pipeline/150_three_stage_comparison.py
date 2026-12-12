@@ -1,5 +1,5 @@
 """
-Step 150 (answer to the advisor's question, Phase 1): three-stage comparison of the model on the SAME COMPUTER:
+Step 150: three-stage comparison of the model on the SAME COMPUTER:
   stage 1 = standard convolution (Float32), stage 2 = depthwise separable TinyPhaseNet (Float32), stage 3 = TinyPhaseNet quantized 16x8.
 Seeds 42, 43, 44 (the standard model only exists for those three seeds; the same final recipe, 89_train_ablation_final.py).
 Contents: (a) parameters, MACs, TFLite file size; (b) latency per window (TFLite, one thread, without and with the built-in delegate); (c) quality from results already measured on this computer

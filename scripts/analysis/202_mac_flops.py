@@ -1,5 +1,5 @@
 """
-Step 202 (companion compression manuscript): MACs and FLOPs of the four main models with ONE method that explicitly counts the transposed convolution, cross-checked in two other ways.
+Step 202: MACs and FLOPs of the four main models with ONE method that explicitly counts the transposed convolution, cross-checked in two other ways.
 Models: one-channel standard (models/ablation_final/standard_seed42.keras) and separable (models/svariants/s10_w1_seed42.keras); three-channel standard (pn_seed42.keras, retrained PhaseNet) and separable (pndw_seed42.keras).
 Main method (Float32 TFLite graph): MACs per operator, from the tensor shapes in the converted graph:
   CONV_2D: output elements x kh x kw x C_in; DEPTHWISE_CONV_2D: output elements x kh x kw; TRANSPOSE_CONV: input elements x C_out x kh x kw (every input element is multiplied by the whole kernel).

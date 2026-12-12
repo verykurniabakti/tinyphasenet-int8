@@ -1,5 +1,5 @@
 """
-Step 153 (answer to the advisor's question, Phase 1, THREE CHANNELS): original PhaseNet -> depthwise separable PhaseNet -> 16x8 quantization, on the SAME COMPUTER. Four rows:
+Step 153 (THREE CHANNELS): original PhaseNet -> depthwise separable PhaseNet -> 16x8 quantization, on the SAME COMPUTER. Four rows:
   official = the official PhaseNet (checkpoint 190703-214543 transferred to Keras, phasenet_keras.py; quality from results/phasenet_original and results/final/phasenet_txed.json, original preprocessing, trained on NCEDC by Zhu & Beroza),
   pn       = the same PhaseNet architecture retrained on STEAD with our final recipe (89_ variant pn; quality results/ablation_final/eval_pn.json from 90_),
   pndw     = PhaseNet with depthwise separable convolutions, the same recipe (89_ variant pndw; quality from results/final/quant16x8_pndw_per_seed.json, fp32 part, from 151_),
