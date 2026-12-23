@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3 (23 Dec 2026)
+
+- **Repository renamed** to `tinyphasenet-int8` (GitHub redirects the old address). `repository-code` in `CITATION.cff` now points to the new address.
+- Script docstrings and firmware comments were neutralized and translated to English (commit `2b5a379`, made after v1.0.2). The code and the results are unchanged.
+
 ## 1.0.2 (4 Dec 2026)
 
 - **English throughout.** Comments, docstrings, console messages and the comments written into generated firmware headers are in English. Field names of the result files (`results/**/*.json`) and the matching code are in English;

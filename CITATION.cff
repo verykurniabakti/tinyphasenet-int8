@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, models or data, please cite them as below (and the associated manuscript when published)."
 title: "TinyPhaseNet: code, trained models and ESP32-S3 measurements for a depthwise separable seismic phase picker with post-training quantization"
 type: software
-version: "1.0.2"
-date-released: "2026-12-04"
+version: "1.0.3"
+date-released: "2026-12-23"
 abstract: >-
   Code, trained models (seeds 42, 43 and 44), ESP32-S3 firmware with a replacement transposed-convolution kernel, raw device measurement logs,
   result files, and the scripts (including the latency and energy simulation and the summaries of the device logs) behind a manuscript on post-training
@@ -26,7 +26,7 @@ authors:
     given-names: Ferry Wahyu
     orcid: "https://orcid.org/0000-0003-1913-436X"
     affiliation: "Department of Informatics, Universitas Amikom Yogyakarta, Indonesia"
-repository-code: "https://github.com/verykurniabakti/tinyphasenet-cageo"
+repository-code: "https://github.com/verykurniabakti/tinyphasenet-int8"
 license:
   - Apache-2.0
   - CC-BY-4.0
