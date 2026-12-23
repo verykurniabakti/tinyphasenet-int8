@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, models or data, please cite them as below (and the associated manuscript when published)."
 title: "TinyPhaseNet: code, trained models and ESP32-S3 measurements for a depthwise separable seismic phase picker with post-training quantization"
 type: software
-version: "1.0.3"
+version: "1.0.4"
 date-released: "2026-12-23"
 abstract: >-
   Code, trained models (seeds 42, 43 and 44), ESP32-S3 firmware with a replacement transposed-convolution kernel, raw device measurement logs,
@@ -16,7 +16,7 @@ authors:
     affiliation: "Department of Computer Engineering, Universitas Harkat Negeri, Tegal, Indonesia"
   - family-names: Setyanto
     given-names: Arief
-    orcid: "https://orcid.org/0000-0003-2704-7346"
+    orcid: "https://orcid.org/0000-0003-0721-3941"
     affiliation: "Department of Informatics, Universitas Amikom Yogyakarta, Indonesia"
   - family-names: Muhammad
     given-names: Alva Hendi

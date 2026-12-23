@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 (23 Dec 2026)
+
+- **Corrected the ORCID iD of one author in `CITATION.cff`.** The previous value belonged to another person with the same name. The code and the results are unchanged.
+
 ## 1.0.3 (23 Dec 2026)
 
 - **Repository renamed** to `tinyphasenet-int8` (GitHub redirects the old address). `repository-code` in `CITATION.cff` now points to the new address.
