@@ -4,7 +4,13 @@
 #include <algorithm>
 #include <vector>
 #include <Wire.h>
+#ifdef INA226_SENSOR
+#include "ina226_min.h"
+typedef Ina226Min InaSensor;
+#else
 #include <Adafruit_INA219.h>
+typedef Adafruit_INA219 InaSensor;
+#endif
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_timer.h"
@@ -38,7 +44,7 @@
 #define QOUT_NAME "float32"
 namespace tflite { TFLMRegistration Register_TRANSPOSE_CONV_ACT_FIX(); }
 
-Adafruit_INA219 ina219;
+InaSensor ina219;
 static bool g_has_ina219 = false;
 
 static uint8_t* tensor_arena = nullptr;
@@ -69,7 +75,7 @@ void powerSamplerTask(void*) {
       int before = g_phase;
       float p = ina219.getPower_mW();
       int after = g_phase;
-      if (before == after && before != PHASE_NONE) {
+      if (p >= 0.0f && before == after && before != PHASE_NONE) {
         g_sum_mW[before] += p;
         g_n[before]++;
       }
@@ -244,7 +250,7 @@ void setup() {
   Wire.setClock(400000);
   if (ina219.begin()) {
     g_has_ina219 = true;
-    Serial.println("[INFO] Sensor INA219 terdeteksi di I2C (17/18). Telemetri daya AKTIF.");
+    Serial.println("[INFO] Sensor daya terdeteksi di I2C (17/18). Telemetri daya AKTIF.");
   } else {
     g_has_ina219 = false;
     Serial.println("[INFO] INA219 tidak terdeteksi. Melanjutkan benchmark latensi murni.");

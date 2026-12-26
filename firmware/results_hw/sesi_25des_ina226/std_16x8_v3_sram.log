@@ -1,0 +1,61 @@
+
+r��[0m
+[0;32mI (419) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (426) heap_init: At 3FC98FA8 len 00050768 (321 KiB): D/IRAM[0m
+[0;32mI (432) heap_init: At 3FCE9710 len 00005724 (21 KiB): STACK/DIRAM[0m
+[0;32mI (439) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM[0m
+[0;32mI (445) heap_init: At 600FE000 len 00002000 (8 KiB): RTCRAM[0m
+[0;32mI (452) spi_flash: detected chip: generic[0m
+[0;32mI (456) spi_flash: flash io: qio[0m
+[0;33mW (460) spi_flash: Detected size(16384k) larger than the size in the binary image header(8192k). Using the size in the binary image header.[0m
+[0;32mI (474) sleep: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (480) sleep: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (487) cpu_start: Starting scheduler on PRO CPU.[0m
+[0;32mI (0) cpu_start: Starting sch
+[INFO] Inisialisasi Profiling PhaseNet-Z v2...
+[INFO] Input scale/zp: 0.000866 / 0, output scale/zp: 0.000031 / 0
+[DIAG] jendela 0: skor 0.912170 (Python 0.912170) | rata-rata P 0.008304 S 0.007483 N 0.984213 | jumlah softmax [0.9999, 1.0001]
+[DIAG] output t=0..3 (raw): 2 2 32764 | 2 2 32764 | 2 2 32764 | 2 2 32764
+[0;31mE (9745) task_wdt: Task watchdog got triggered. The following tasks did not reset the watchdog in time:[0m
+[0;31mE (9745) task_wdt:  - IDLE1 (CPU 1)[0m
+[0;31mE (9745) task_wdt: Tasks currently running:[0m
+[0;31mE (9745) task_wdt: CPU 0: PowerSampler[0m
+[0;31mE (9745) task_wdt: CPU 1: Profiling[0m
+[0;31mE (9745) task_wdt: Print CPU 0 (current core) backtrace[0m
+
+
+Backtrace: 0x42023E92:0x3FC92DF0 0x40376C11:0x3FC92E20 0x400559DD:0x3FCEB710 0x4037D942:0x3FCEB720 0x4037B90C:0x3FCEB740 0x4201FD83:0x3FCEB780 0x4201FEC2:0x3FCEB7D0 0x4201BD51:0x3FCEB8B0 0x42005F85:0x3FCEB8F0 0x42006216:0x3FCEB920 0x42002BC0:0x3FCEB940
+
+[0;31mE (9745) task_wdt: Print CPU 1 backtrace[0m
+
+
+Backtrace: 0x403762B1:0x3FC93400 0x40376C11:0x3FC93420 0x420106F3:0x3FCE5010 0x42017E1A:0x3FCE5510 0x420077DA:0x3FCE5540 0x4200255A:0x3FCE5560
+
+[INFO] 50 / 200 repetisi selesai...
+[INFO] 100 / 200 repetisi selesai...
+[INFO] 150 / 200 repetisi selesai...
+[INFO] 200 / 200 repetisi selesai...
+
+=======================================================
+ LAPORAN PROFILING PHASENET-Z v2 (N = 200, 100 jendela uji STEAD)
+ Varian                         | 16x8 (aktivasi int16, bobot int8)
+-------------------------------------------------------
+ CPU freq (MHz)                 | 240
+ Ukuran model (byte)            | 118296
+ Tensor arena terpakai (KB)     | 106.434 (dialokasikan 288.0)
+ Latensi Invoke (ms)            | 1156.292 +- 0.912 [min 1156.151, max 1169.147]
+ Latensi prapemrosesan total (ms)| 8.817 +- 0.445 (filter dari awal trace + z-score + kuantisasi)
+ Latensi bandpass 3072 sampel (ms)| 1.732 +- 0.003
+ Daya idle (mW)                 | 297.141  (n = 3000 sampel)
+ Daya selama Invoke (mW)        | 439.535  (n = 231204 sampel)
+ Energi per inferensi (mJ)      | 508.231
+ Energi di atas idle (mJ)       | 164.649
+-------------------------------------------------------
+ VALIDASI PORT (vs TFLite Python)
+   Selisih skor maksimum        : 0.000488
+   Keputusan berbeda            : 0 / 200
+ AKURASI DI PERANGKAT (100 jendela STEAD, ambang 0.2965)
+   TP 50  TN 50  FP 0  FN 0
+   Precision 1.0000  Recall 1.0000  F1 1.0000  FPR 0.0000
+=======================================================
+[INFO] Profiling selesai. Reset board untuk mengulang.

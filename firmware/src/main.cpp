@@ -18,7 +18,7 @@
 
 // Main profiling program; env `debug16` uses src/debug_stages.cpp and env `stalta`
 // uses src/stalta_profiling.cpp instead.
-#if !defined(DEBUG_STAGES) && !defined(STALTA_PROFILING) && !defined(SEISMICSENSE_PROFILING) && !defined(CASCADE_PROFILING) && !defined(ONDEVICE_LEARNING_PROFILING) && !defined(FLASH_UPDATE_PROFILING) && !defined(STREAM_LEARNING) && !defined(MODEL_3CH_16X8) && !defined(OP_PROFILE) && !defined(FP32_1CH) && !defined(FP32_3CH) && !defined(STAT_BENCH)
+#if !defined(DEBUG_STAGES) && !defined(STALTA_PROFILING) && !defined(SEISMICSENSE_PROFILING) && !defined(CASCADE_PROFILING) && !defined(ONDEVICE_LEARNING_PROFILING) && !defined(FLASH_UPDATE_PROFILING) && !defined(STREAM_LEARNING) && !defined(MODEL_3CH_16X8) && !defined(MODEL_XIAONET) && !defined(OP_PROFILE) && !defined(FP32_1CH) && !defined(FP32_3CH) && !defined(STAT_BENCH)
 #include <math.h>
 #include <Wire.h>
 #include <Adafruit_INA219.h>
@@ -306,7 +306,11 @@ void setup() {
   resolver.AddQuantize();
   resolver.AddConv2D();
   resolver.AddDepthwiseConv2D();
+#ifdef TCONV_STOCK   // unmodified library kernel (no fused-activation fix), for the comparison with the corrected kernel
+  resolver.AddTransposeConv();
+#else
   resolver.AddTransposeConv(tflite::Register_TRANSPOSE_CONV_ACT_FIX());
+#endif
   resolver.AddReshape();
   resolver.AddExpandDims();
   resolver.AddSqueeze();

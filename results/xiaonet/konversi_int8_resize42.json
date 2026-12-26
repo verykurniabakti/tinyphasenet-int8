@@ -1,0 +1,42 @@
+{
+ "float_bytes": 102356,
+ "int8_bytes": 64992,
+ "arena_lower_bound": 122880,
+ "ops": [
+  "ADD",
+  "CONV_2D",
+  "DEPTHWISE_CONV_2D",
+  "HARD_SWISH",
+  "LOGISTIC",
+  "RESHAPE",
+  "RESIZE_NEAREST_NEIGHBOR"
+ ],
+ "n_ops": 53,
+ "op_counts": {
+  "ADD": 5,
+  "CONV_2D": 11,
+  "DEPTHWISE_CONV_2D": 10,
+  "HARD_SWISH": 7,
+  "LOGISTIC": 1,
+  "RESHAPE": 16,
+  "RESIZE_NEAREST_NEIGHBOR": 3
+ },
+ "input_quant": [
+  0.1936546117067337,
+  -19
+ ],
+ "output_quant": [
+  0.00390625,
+  -128
+ ],
+ "sanity_200_windows": {
+  "max_diff_keras_vs_float": 1.1920928955078125e-06,
+  "max_diff_float_vs_int8": 0.9539675712585449,
+  "mean_diff_float_vs_int8": 0.36790943145751953,
+  "correlation_float_vs_int8": 0.25932439345593444,
+  "score_int8_min": 0.0,
+  "score_int8_max": 0.8203125,
+  "score_float_min": 4.405454819789156e-05,
+  "score_float_max": 0.9617800712585449
+ }
+}

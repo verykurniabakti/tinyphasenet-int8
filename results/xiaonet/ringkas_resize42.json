@@ -1,0 +1,12 @@
+{
+ "int8": {
+  "bytes_before": 64992,
+  "bytes_after": 53032,
+  "outputs_identical_20_inputs": true
+ },
+ "float": {
+  "bytes_before": 102356,
+  "bytes_after": 90640,
+  "outputs_identical_20_inputs": true
+ }
+}

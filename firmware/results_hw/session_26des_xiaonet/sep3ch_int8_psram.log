@@ -1,0 +1,85 @@
+[0;32mI (883) spiram: SPI SRAM memory test OK[0m
+[0;32mI (891) cpu_start: Pro cpu start user code[0m
+[0;32mI (892) cpu_start: cpu freq: 240000000[0m
+[0;32mI (892) cpu_start: Application information:[0m
+[0;32mI (894) cpu_start: Project name:     tinyphasenet_profiling_v2[0m
+[0;32mI (901) cpu_start: App version:      1[0m
+[0;32mI (905) cpu_start: Compile time:     Dec 26 2026 07:29:06[0m
+[0;32mI (911) cpu_start: ELF file SHA256:  73f2b5a97d001506...[0m
+[0;32mI (917) cpu_start: ESP-IDF:          4.4.7[0m
+[0;32mI (922) cpu_start: Min chip rev:     v0.0[0m
+[0;32mI (927) cpu_start: Max chip rev:     v0.99 [0m
+[0;32mI (932) cpu_start: Chip rev:         v0.2[0m
+[0;32mI (936) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (944) heap_init: At 3FC96A58 len 00052CB8 (331 KiB): D/IRAM[0m
+[0;32mI (950) heap_init: At 3FCE9710 len 00005724 (21 KiB): STACK/DIRAM[0m
+[0;32mI (957) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM[0m
+[0;32mI (963) heap_init: At 600FE000 len 00002000 (8 KiB): RTCRAM[0m
+[0;32mI (969) spiram: Adding pool of 8192K of external SPI memory to heap allocator[0m
+[0;32mI (977) spi_flash: detected chip: generic[0m
+[0;32mI (982) spi_flash: flash io: qio[0m
+[0;33mW (986) spi_flash: Detected size(16384k) larger than the size in the binary image header(8192k). Using the size in the binary image header.[0m
+[0;32mI (999) sleep: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (1006) sleep: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (1013) cpu_start: Starting scheduler on PRO CPU.[0m
+[0;32mI (0) cpu_start: Starting scheduler on APP CPU.[0m
+[0;32mI (1028) spiram: Reserving pool of 32K of internal memory for DMA/int
+
+=======================================================
+   BENCHMARK PHASENET 3-KANAL 16x8 PADA ESP32-S3
+=======================================================
+[INFO] Sensor INA219 terdeteksi di I2C (17/18). Telemetri daya AKTIF.
+[INFO] Skema TFLite valid.
+[MEM] Blok terbesar Internal SRAM : 303104 byte (296.00 KB)
+[MEM] Blok terbesar SPIRAM (PSRAM): 8257536 byte (8064.00 KB)
+[MEM] Mengalokasikan 1024 KB Tensor Arena di SPIRAM (PSRAM).
+[INFO] Memanggil interpreter->AllocateTensors()...
+[MEM] AllocateTensors() SUKSES! Tensor arena terpakai: 213212 byte (208.21 KB)
+[TENSOR] Input: shape [1, 3072, 3], type 9, scale 0.193655, zp -19
+[TENSOR] Output: shape [1, 3072, 3], type 9, scale 0.003906, zp -128
+[TASK] Memulai rangkaian profiling PhaseNet 3-Kanal 16x8...
+[INFO] Menjalankan pemanasan & iterasi pengukuran...
+[WARM] Warmup 1: Latensi =  440.64 ms | Skor P = 0.72656 (Py = 0.79297)
+[WARM] Warmup 2: Latensi =  440.87 ms | Skor P = 0.72656 (Py = 0.81250)
+[WARM] Warmup 3: Latensi =  440.88 ms | Skor P = 0.92188 (Py = 0.92188)
+[WARM] Warmup 4: Latensi =  440.93 ms | Skor P = 0.00781 (Py = 0.00391)
+[WARM] Warmup 5: Latensi =  440.94 ms | Skor P = 0.01172 (Py = 0.00391)
+[PROG] Repetisi  1/100: Latensi =  440.99 ms | Skor P = 0.00391 (Py = 0.00391, selisih = 0.000000)
+[PROG] Repetisi 10/100: Latensi =  440.91 ms | Skor P = 0.75000 (Py = 0.72656, selisih = 0.023438)
+[PROG] Repetisi 20/100: Latensi =  440.97 ms | Skor P = 0.53125 (Py = 0.56250, selisih = 0.031250)
+[PROG] Repetisi 30/100: Latensi =  440.77 ms | Skor P = 0.62109 (Py = 0.62109, selisih = 0.000000)
+[PROG] Repetisi 40/100: Latensi =  440.82 ms | Skor P = 0.00000 (Py = 0.00000, selisih = 0.000000)
+[PROG] Repetisi 50/100: Latensi =  440.89 ms | Skor P = 0.00000 (Py = 0.00000, selisih = 0.000000)
+[PROG] Repetisi 60/100: Latensi =  440.95 ms | Skor P = 0.86328 (Py = 0.86328, selisih = 0.000000)
+[PROG] Repetisi 70/100: Latensi =  440.77 ms | Skor P = 0.79297 (Py = 0.87500, selisih = 0.082031)
+[PROG] Repetisi 80/100: Latensi =  440.87 ms | Skor P = 0.00000 (Py = 0.00000, selisih = 0.000000)
+[PROG] Repetisi 90/100: Latensi =  440.90 ms | Skor P = 0.00000 (Py = 0.00000, selisih = 0.000000)
+[PROG] Repetisi 100/100: Latensi =  440.85 ms | Skor P = 0.01172 (Py = 0.00391, selisih = 0.007812)
+
+=======================================================
+ HASIL PENGUKURAN EMPIRIS PHASENET 3-KANAL (INT8 penuh)
+ Model                          | PhaseNet-pndw 16x8 (seed 42)
+ Input Tensor                   | [1, 3072, 3] (int8)
+ Output Tensor                  | [1, 3072, 3] (int8)
+-------------------------------------------------------
+ CPU Frequency                  | 240 MHz
+ Ukuran Bobot Model (Flash)     | 168752 byte (164.80 KB)
+ Lokasi Tensor Arena            | SPIRAM (PSRAM 8MB, Octal-SPI @ 80MHz)
+ Tensor Arena Digunakan         | 208.21 KB (dari alokasi 1024.00 KB)
+-------------------------------------------------------
+ Latensi Invoke (Mean +- Std)   | 440.87 +- 0.09 ms
+ Latensi Invoke (Median)        | 440.86 ms
+ Latensi Invoke (Min - Max)     | 440.70 - 441.08 ms
+ Daya Idle                      | 303.87 mW
+ Daya Aktif (saat Invoke)       | 475.95 mW
+ Energi per Inferensi           | 209.83 mJ
+ Energi Bersih di atas Idle     | 75.86 mJ
+-------------------------------------------------------
+ VALIDASI PORT vs TFLITE PYTHON (N = 100 jendela):
+   Selisih Skor Maksimum        | 0.160156
+   Kesesuaian Keputusan         | 97 / 100 (97.0%)
+ AKURASI DETEKSI (100 jendela STEAD, ambang 0.1484):
+   TP: 47 | TN: 47 | FP: 3 | FN: 3
+   Precision: 0.9400 | Recall: 0.9400 | F1-Score: 0.9400
+=======================================================
+[INFO] Benchmark selesai. Sistem siap.

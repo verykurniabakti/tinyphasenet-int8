@@ -4,7 +4,13 @@
 #include <algorithm>
 #include <vector>
 #include <Wire.h>
+#ifdef INA226_SENSOR
+#include "ina226_min.h"
+typedef Ina226Min InaSensor;
+#else
 #include <Adafruit_INA219.h>
+typedef Adafruit_INA219 InaSensor;
+#endif
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_timer.h"
@@ -34,7 +40,7 @@ static const qout_t QOUT_MIN = -32768;
 #define VARIAN_NAME "16x8"
 #endif
 
-Adafruit_INA219 ina219;
+InaSensor ina219;
 static bool g_has_ina219 = false;
 
 static uint8_t* tensor_arena = nullptr;
@@ -65,7 +71,7 @@ void powerSamplerTask(void*) {
       int before = g_phase;
       float p = ina219.getPower_mW();
       int after = g_phase;
-      if (before == after && before != PHASE_NONE) {
+      if (p >= 0.0f && before == after && before != PHASE_NONE) {
         g_sum_mW[before] += p;
         g_n[before]++;
       }
@@ -261,7 +267,11 @@ void setup() {
   resolver.AddQuantize();
   resolver.AddConv2D();
   resolver.AddDepthwiseConv2D();
+#ifdef TCONV_STOCK   // unmodified library kernel (no fused-activation fix), for the comparison with the corrected kernel
+  resolver.AddTransposeConv();
+#else
   resolver.AddTransposeConv(tflite::Register_TRANSPOSE_CONV_ACT_FIX());
+#endif
   resolver.AddReshape();
   resolver.AddExpandDims();
   resolver.AddSqueeze();

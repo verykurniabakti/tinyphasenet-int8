@@ -1,0 +1,109 @@
+���001576dc vaddr=403818b4 size=01ba0h (  7072) load[0m
+[0;32mI (339) boot: Loaded app from partition at offset 0x10000[0m
+[0;32mI (340) boot: Set actual ota_seq=1 in otadata[0][0m
+[0;32mI (340) boot: Disabling RNG early entropy source...[0m
+[0;32mI (357) cpu_start: Multicore app[0m
+[0;32mI (357) opi psram: vendor id : 0x0d (AP)[0m
+[0;32mI (358) opi psram: dev id    : 0x02 (generation 3)[0m
+[0;32mI (360) opi psram: density   : 0x03 (64 Mbit)[0m
+[0;32mI (365) opi psram: good-die  : 0x01 (Pass)[0m
+[0;32mI (370) opi psram: Latency   : 0x01 (Fixed)[0m
+[0;32mI (374) opi psram: VCC       : 0x01 (3V)[0m
+[0;32mI (379) opi psram: SRF       : 0x01 (Fast Refresh)[0m
+[0;32mI (385) opi psram: BurstType : 0x01 (Hybrid Wrap)[0m
+[0;32mI (390) opi psram: BurstLen  : 0x01 (32 Byte)[0m
+[0;32mI (395) opi psram: Readlatency  : 0x02 (10 cycles@Fixed)[0m
+[0;32mI (401) opi psram: DriveStrength: 0x00 (1/1)[0m
+[0;32mI (406) MSPI Timing: PSRAM timing tuning index: 5[0m
+[0;32mI (411) spiram: Found 64MBit SPI RAM device[0m
+[0;32mI (416) spiram: SPI RAM mode: sram 80m[0m
+[0;32mI (421) spiram: PSRAM initialized, cache is in normal (1-core) mode.[0m
+[0;32mI (428) cpu_start: Pro cpu up.[0m
+[0;32mI (431) cpu_start: Starting app cpu, entry point is 0x40375d0c[0m
+[0;32mI (0) cpu_start: App cpu up.[0m
+[0;32mI (851) spiram: SPI SRAM memory test OK[0m
+[0;32mI (860) cpu_start: Pro cpu start user code[0m
+[0;32mI (860) cpu_start: cpu freq: 240000000[0m
+[0;32mI (860) cpu_start: Application information:[0m
+[0;32mI (862) cpu_start: Project name:     tinyphasenet_profiling_v2[0m
+[0;32mI (869) cpu_start: App version:      1[0m
+[0;32mI (873) cpu_start: Compile time:     Dec 26 2026 07:22:30[0m
+[0;32mI (879) cpu_start: ELF file SHA256:  838af72b80c3a56a...[0m
+[0;32mI (885) cpu_start: ESP-IDF:          4.4.7[0m
+[0;32mI (890) cpu_start: Min chip rev:     v0.0[0m
+[0;32mI (895) cpu_start: Max chip rev:     v0.99 [0m
+[0;32mI (900) cpu_start: Chip rev:         v0.2[0m
+[0;32mI (904) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (912) heap_init: At 3FC96950 len 00052DC0 (331 KiB): D/IRAM[0m
+[0;32mI (918) heap_init: At 3FCE9710 len 00005724 (21 KiB): STACK/DIRAM[0m
+[0;32mI (925) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM[0m
+[0;32mI (931) heap_init: At 600FE000 len 00002000 (8 KiB): RTCRAM[0m
+[0;32mI (937) spiram: Adding pool of 8192K of external SPI memory to heap allocator[0m
+[0;32mI (946) spi_flash: detected chip: generic[0m
+[0;32mI (950) spi_flash: flash io: qio[0m
+[0;33mW (954) spi_flash: Detected size(16384k) larger than the size in the binary image header(8192k). Using the size in the binary image header.[0m
+[0;32mI (967) sleep: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (974) sleep: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (981) cpu_start: Starting scheduler on PRO CPU.[0m
+[0;32mI (0) cpu_start: Starting scheduler on APP CPU.[0m
+[0;32mI (996) spiram: Reserving pool of 32K of internal memory for DMA/int
+
+=======================================================
+   BENCHMARK XIAONET PADA ESP32-S3
+=======================================================
+[INFO] Sensor INA226 terdeteksi di I2C (17/18). Telemetri daya AKTIF.
+[INFO] Skema TFLite valid.
+[MEM] Blok terbesar Internal SRAM : 303104 byte (296.00 KB)
+[MEM] Blok terbesar SPIRAM (PSRAM): 8257536 byte (8064.00 KB)
+[MEM] Mengalokasikan 264.00 KB Tensor Arena di Internal SRAM.
+[INFO] Memanggil interpreter->AllocateTensors()...
+[MEM] AllocateTensors() SUKSES! Tensor arena terpakai: 233740 byte (228.26 KB)
+[TENSOR] Input: shape [1, 3072, 3], type 9, scale 0.193655, zp -19
+[TENSOR] Output: shape [1, 3072, 3], type 9, scale 0.003906, zp -128
+[TASK] Memulai rangkaian profiling XiaoNet...
+[INFO] Menjalankan pemanasan & iterasi pengukuran...
+[WARM] Warmup 1: Latensi =  279.54 ms | Skor = 0.00781 (Py = 0.00781)
+[WARM] Warmup 2: Latensi =  278.51 ms | Skor = 0.23438 (Py = 0.23438)
+[WARM] Warmup 3: Latensi =  282.58 ms | Skor = 0.02734 (Py = 0.03906)
+[WARM] Warmup 4: Latensi =  275.92 ms | Skor = 0.00391 (Py = 0.00000)
+[WARM] Warmup 5: Latensi =  274.44 ms | Skor = 0.79297 (Py = 0.69922)
+[PROG] Repetisi  1/100: Latensi =  271.31 ms | Skor = 0.00000 (Py = 0.00000, selisih = 0.000000)
+[PROG] Repetisi 10/100: Latensi =  271.70 ms | Skor = 0.00391 (Py = 0.00391, selisih = 0.000000)
+[PROG] Repetisi 20/100: Latensi =  277.52 ms | Skor = 0.07422 (Py = 0.06250, selisih = 0.011719)
+[PROG] Repetisi 30/100: Latensi =  276.07 ms | Skor = 0.05469 (Py = 0.04688, selisih = 0.007812)
+[PROG] Repetisi 40/100: Latensi =  272.36 ms | Skor = 0.02734 (Py = 0.02344, selisih = 0.003906)
+[PROG] Repetisi 50/100: Latensi =  274.33 ms | Skor = 0.00781 (Py = 0.00391, selisih = 0.003906)
+[PROG] Repetisi 60/100: Latensi =  278.15 ms | Skor = 0.06250 (Py = 0.06250, selisih = 0.000000)
+[PROG] Repetisi 70/100: Latensi =  276.32 ms | Skor = 0.00391 (Py = 0.00391, selisih = 0.000000)
+[PROG] Repetisi 80/100: Latensi =  273.41 ms | Skor = 0.00781 (Py = 0.00391, selisih = 0.003906)
+[PROG] Repetisi 90/100: Latensi =  275.20 ms | Skor = 0.01562 (Py = 0.02734, selisih = 0.011719)
+[PROG] Repetisi 100/100: Latensi =  274.25 ms | Skor = 0.79297 (Py = 0.69922, selisih = 0.093750)
+
+=======================================================
+ HASIL PENGUKURAN EMPIRIS XIAONET (INT8 penuh)
+ Model                          | XiaoNet (seed 42, 20.208 parameter)
+ Input Tensor                   | [1, 3072, 3] (int8)
+ Output Tensor                  | [1, 3072, 1] (int8)
+-------------------------------------------------------
+ CPU Frequency                  | 240 MHz
+ Ukuran Bobot Model (Flash)     | 53032 byte (51.79 KB)
+ Lokasi Tensor Arena            | Internal SRAM
+ Tensor Arena Digunakan         | 228.26 KB (dari alokasi 264.00 KB)
+-------------------------------------------------------
+ Latensi Invoke (Mean +- Std)   | 276.46 +- 3.19 ms
+ Latensi Invoke (Median)        | 276.83 ms
+ Latensi Invoke (Min - Max)     | 270.85 - 282.72 ms
+ Daya Idle                      | 303.12 mW
+ Daya Aktif (saat Invoke)       | 470.80 mW
+ Energi per Inferensi           | 130.16 mJ
+ Energi Bersih di atas Idle     | 46.36 mJ
+ Sampel daya (idle / aktif)     | 2000 / 27664 (gagal baca: 0)
+-------------------------------------------------------
+ VALIDASI PORT vs TFLITE PYTHON (N = 100 jendela):
+   Selisih Skor Maksimum        | 0.156250
+   Kesesuaian Keputusan         | 97 / 100 (97.0%)
+ AKURASI DETEKSI (100 jendela STEAD, ambang 0.0078):
+   TP: 39 | TN: 23 | FP: 27 | FN: 11
+   Precision: 0.5909 | Recall: 0.7800 | F1-Score: 0.6724
+=======================================================
+[INFO] Benchmark selesai. Sistem siap.

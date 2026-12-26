@@ -1,0 +1,34 @@
+
+[0;32mI (0) cpu_start: Starting sche
+[INFO] Inisialisasi Profiling PhaseNet-Z v2...
+[INFO] Input scale/zp: 0.182129 / -29, output scale/zp: 0.003906 / -128
+[DIAG] jendela 0: skor 0.792969 (Python 0.808594) | rata-rata P 0.004738 S 0.000006 N 0.991543 | jumlah softmax [0.9961, 1.0000]
+[DIAG] output t=0..3 (raw): -128 -128 127 | -128 -128 127 | -128 -128 127 | -128 -128 127
+[INFO] 50 / 200 repetisi selesai...
+[INFO] 100 / 200 repetisi selesai...
+[INFO] 150 / 200 repetisi selesai...
+[INFO] 200 / 200 repetisi selesai...
+
+=======================================================
+ LAPORAN PROFILING PHASENET-Z v2 (N = 200, 100 jendela uji STEAD)
+ Varian                         | INT8 penuh
+-------------------------------------------------------
+ CPU freq (MHz)                 | 240
+ Ukuran model (byte)            | 75120
+ Tensor arena terpakai (KB)     | 137.355 (dialokasikan 288.0)
+ Latensi Invoke (ms)            | 235.380 +- 0.034 [min 235.297, max 235.457]
+ Latensi prapemrosesan total (ms)| 8.732 +- 0.466 (filter dari awal trace + z-score + kuantisasi)
+ Latensi bandpass 3072 sampel (ms)| 1.732 +- 0.003
+ Daya idle (mW)                 | 300.558  (n = 3000 sampel)
+ Daya selama Invoke (mW)        | 465.075  (n = 47083 sampel)
+ Energi per inferensi (mJ)      | 109.469
+ Energi di atas idle (mJ)       | 38.724
+-------------------------------------------------------
+ VALIDASI PORT (vs TFLite Python)
+   Selisih skor maksimum        : 0.355469
+   Keputusan berbeda            : 2 / 200
+ AKURASI DI PERANGKAT (100 jendela STEAD, ambang 0.0742)
+   TP 49  TN 38  FP 12  FN 1
+   Precision 0.8033  Recall 0.9800  F1 0.8829  FPR 0.2400
+=======================================================
+[INFO] Profiling selesai. Reset board untuk mengulang.

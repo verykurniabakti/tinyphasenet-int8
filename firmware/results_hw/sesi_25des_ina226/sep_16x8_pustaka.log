@@ -1,0 +1,73 @@
+[0;32mI (843) spiram: SPI SRAM memory test OK[0m
+[0;32mI (852) cpu_start: Pro cpu start user code[0m
+[0;32mI (852) cpu_start: cpu freq: 240000000[0m
+[0;32mI (852) cpu_start: Application information:[0m
+[0;32mI (854) cpu_start: Project name:     phasenet_z_profiling_v2[0m
+[0;32mI (861) cpu_start: App version:      1[0m
+[0;32mI (865) cpu_start: Compile time:     Dec 25 2026 11:58:55[0m
+[0;32mI (871) cpu_start: ELF file SHA256:  661cdcd85d383391...[0m
+[0;32mI (877) cpu_start: ESP-IDF:          4.4.7[0m
+[0;32mI (882) cpu_start: Min chip rev:     v0.0[0m
+[0;32mI (887) cpu_start: Max chip rev:     v0.99 [0m
+[0;32mI (892) cpu_start: Chip rev:         v0.2[0m
+[0;32mI (896) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (904) heap_init: At 3FC9A210 len 0004F500 (317 KiB): D/IRAM[0m
+[0;32mI (910) heap_init: At 3FCE9710 len 00005724 (21 KiB): STACK/DIRAM[0m
+[0;32mI (917) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM[0m
+[0;32mI (923) heap_init: At 600FE000 len 00002000 (8 KiB): RTCRAM[0m
+[0;32mI (929) spiram: Adding pool of 8192K of external SPI memory to heap allocator[0m
+[0;32mI (937) spi_flash: detected chip: generic[0m
+[0;32mI (942) spi_flash: flash io: qio[0m
+[0;33mW (946) spi_flash: Detected size(16384k) larger than the size in the binary image header(8192k). Using the size in the binary image header.[0m
+[0;32mI (959) sleep: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (966) sleep: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (973) cpu_start: Starting scheduler on PRO CPU.[0m
+[0;32mI (0) cpu_start: Starting scheduler on APP CPU.[0m
+[0;32mI (988) spiram: Reserving pool of 32K of internal memory for DMA/int
+[INFO] Inisialisasi Profiling PhaseNet-Z v2...
+[INFO] Input scale/zp: 0.000866 / 0, output scale/zp: 0.000031 / 0
+[DIAG] jendela 0: skor 0.000061 (Python 0.844727) | rata-rata P 0.000061 S 0.000061 N 0.999878 | jumlah softmax [1.0000, 1.0000]
+[DIAG] output t=0..3 (raw): 2 2 32764 | 2 2 32764 | 2 2 32764 | 2 2 32764
+[0;31mE (10191) task_wdt: Task watchdog got triggered. The following tasks did not reset the watchdog in time:[0m
+[0;31mE (10191) task_wdt:  - IDLE1 (CPU 1)[0m
+[0;31mE (10191) task_wdt: Tasks currently running:[0m
+[0;31mE (10191) task_wdt: CPU 0: IDLE0[0m
+[0;31mE (10191) task_wdt: CPU 1: Profiling[0m
+[0;31mE (10191) task_wdt: Print CPU 0 (current core) backtrace[0m
+
+
+Backtrace: 0x42023D1E:0x3FC93C70 0x40376ED9:0x3FC93CA0 0x420415CF:0x3FCF43D0 0x420246CE:0x3FCF43F0 0x4037C5FF:0x3FCF4410
+
+[0;31mE (10191) task_wdt: Print CPU 1 backtrace[0m
+
+
+Backtrace: 0x40376579:0x3FC94280 0x40376ED9:0x3FC942A0 0x4200CA8E:0x3FC9E6B0 0x4201786E:0x3FC9EA40 0x42005252:0x3FC9EA70 0x42002612:0x3FC9EA90
+
+[INFO] 50 / 200 repetisi selesai...
+[INFO] 100 / 200 repetisi selesai...
+[INFO] 150 / 200 repetisi selesai...
+[INFO] 200 / 200 repetisi selesai...
+
+=======================================================
+ LAPORAN PROFILING PHASENET-Z v2 (N = 200, 100 jendela uji STEAD)
+ Varian                         | 16x8 (aktivasi int16, bobot int8)
+-------------------------------------------------------
+ CPU freq (MHz)                 | 240
+ Ukuran model (byte)            | 83592
+ Tensor arena terpakai (KB)     | 265.512 (dialokasikan 1024.0)
+ Latensi Invoke (ms)            | 1113.232 +- 0.912 [min 1113.086, max 1126.080]
+ Latensi prapemrosesan total (ms)| 8.827 +- 0.443 (filter dari awal trace + z-score + kuantisasi)
+ Latensi bandpass 3072 sampel (ms)| 1.726 +- 0.003
+ Daya idle (mW)                 | 297.689  (n = 3000 sampel)
+ Daya selama Invoke (mW)        | 455.402  (n = 222578 sampel)
+ Energi per inferensi (mJ)      | 506.968
+ Energi di atas idle (mJ)       | 175.570
+-------------------------------------------------------
+ VALIDASI PORT (vs TFLite Python)
+   Selisih skor maksimum        : 0.939941
+   Keputusan berbeda            : 98 / 200
+ AKURASI DI PERANGKAT (100 jendela STEAD, ambang 0.2353)
+   TP 0  TN 50  FP 0  FN 50
+   Precision 0.0000  Recall 0.0000  F1 0.0000  FPR 0.0000
+=======================================================
+[INFO] Profiling selesai. Reset board untuk mengulang.

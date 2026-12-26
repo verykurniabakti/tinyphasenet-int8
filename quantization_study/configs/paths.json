@@ -1,0 +1,8 @@
+{
+ "_comment": "Paths of the quantization study. legacy_experiment_dir is the repository root (models/, results/final/, data/).",
+ "data_root": "data_external/continuous",
+ "recordings_subdir": "recordings",
+ "catalogs_subdir": "catalogs",
+ "legacy_experiment_dir": "..",
+ "domains": {}
+}

@@ -58,6 +58,21 @@ On 4 Dec 2026 item 1, the scripts `208_`, `209_` and `195_` of item 2, and item 
 4. Read the serial output with `firmware/read_serial.py`; `firmware/standard_measurement_scripts/` holds the measurement scripts for the standard-convolution models. The board is an ESP32-S3-DevKitC-1 with 8 MB octal PSRAM and an INA219 current sensor on the board supply. The logs in `firmware/results_hw/` are the sessions of the manuscript; the firmware prints its report in Indonesian, and `summarize_device_logs.py` matches those labels.
 5. The kernel equivalence test runs on a computer: `sh firmware/host_kernel_test/run.sh`.
 
+## Material added in 1.1.0
+
+Run the summary scripts from the repository root; they read the shipped logs and result files and write to `_out/tables/` (no dataset needed; `275_` needs matplotlib and reads `results/kernel_ladder.csv`):
+
+```
+python3 scripts/analysis/264_table_remedies_8x8.py
+python3 scripts/analysis/266_table_energy_above_idle.py
+python3 scripts/analysis/274_table_xiaonet.py
+python3 scripts/analysis/275_figure_kernel_ladder.py
+```
+
+- **Kernel versions.** `sh firmware/host_kernel_test/run_variants.sh` on a computer. On the board, set `PLATFORMIO_BUILD_FLAGS` as listed in `firmware/results_hw/sesi_25des_ina226/README.txt`.
+- **XiaoNet** (Xiao et al., PNAS Nexus 2026), retrained here; the layer layout follows the public script of Zenodo record 10.5281/zenodo.22097958 (CC BY 4.0), and no weights of the authors are used. Scripts `scripts/xiaonet/269_` to `273_`, run with `PYTHONPATH=scripts/core:scripts/pipeline`; they need the prepared datasets.
+- **Remedies for the 8/8 loss.** `quantization_study/scripts/qat/` (percentile calibration `22_`, activation equalization `08_`, quantization-aware training `04_`, cross-dataset runs `26_`, channel ratios `09_`). The scripts need the prepared datasets; their result files are in `quantization_study/results/qat/`.
+
 ## Data
 
 No seismic waveform is redistributed. They come from public datasets that must be obtained from their original sources and given to the scripts through environment variables (`STEAD_CSV`, `STEAD_HDF5`, `INSTANCE_EQ_CSV`, `INSTANCE_EQ_HDF5`, `INSTANCE_NOISE_CSV`, `INSTANCE_NOISE_HDF5`, `ETHZ_DIR`; defaults in `scripts/core/config.py`).

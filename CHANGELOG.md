@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 (26 Dec 2026)
+
+Additional experiments. Earlier results are unchanged.
+
+- **Kernel ladder and unmodified library kernel.** `firmware/src/transpose_conv_act_fix.cc` has the intermediate versions (`-DTCONV_VARIANT`); `-DTCONV_STOCK` builds the unmodified library kernel. Host test `firmware/host_kernel_test/run_variants.sh`. Device logs in `firmware/results_hw/sesi_25des_ina226/` (25 and 26 Dec 2026; see its `README.txt`).
+- **INA226 sensor** (`-DINA226_SENSOR`, `firmware/src/ina226_min.h`), used for the kernel session and the XiaoNet comparison. The device table of 1.0.x was measured with the INA219; energies of the two sensors are not mixed.
+- **XiaoNet comparison** (re-implementation, seed 42): `scripts/xiaonet/`, `models/xiaonet/`, `results/xiaonet/`, `firmware/src/main_xiaonet.cpp`, environments `xiaonet_*`, logs in `firmware/results_hw/session_26des_xiaonet/`.
+- **Remedies for the 8/8 loss** (percentile calibration, activation equalization, quantization-aware training): `quantization_study/` with its result files.
+- **Summary scripts** `scripts/analysis/264_`, `266_`, `274_`, `275_` (output in `_out/`, not committed) and `results/kernel_ladder.csv`.
+
 ## 1.0.4 (23 Dec 2026)
 
 - **Corrected the ORCID iD of one author in `CITATION.cff`.** The previous value belonged to another person with the same name. The code and the results are unchanged.

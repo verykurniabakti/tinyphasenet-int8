@@ -1,0 +1,43 @@
+��JB���}����� At 3FC98FA8 len 00050768 (321 KiB): D/IRAM[0m
+[0;32mI (424) heap_init: At 3FCE9710 len 00005724 (21 KiB): STACK/DIRAM[0m
+[0;32mI (430) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM[0m
+[0;32mI (437) heap_init: At 600FE000 len 00002000 (8 KiB): RTCRAM[0m
+[0;32mI (443) spi_flash: detected chip: generic[0m
+[0;32mI (448) spi_flash: flash io: qio[0m
+[0;33mW (452) spi_flash: Detected size(16384k) larger than the size in the binary image header(8192k). Using the size in the binary image header.[0m
+[0;32mI (465) sleep: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (471) sleep: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (479) cpu_start: Starting scheduler on PRO CPU.[0m
+[0;32mI (0) cpu_start: Starting sch
+[INFO] Inisialisasi Profiling PhaseNet-Z v2...
+[INFO] Input scale/zp: 0.000866 / 0, output scale/zp: 0.000031 / 0
+[DIAG] jendela 0: skor 0.844727 (Python 0.844727) | rata-rata P 0.008338 S 0.007059 N 0.984600 | jumlah softmax [1.0000, 1.0001]
+[DIAG] output t=0..3 (raw): 2 10 32755 | 2 9 32756 | 2 2 32764 | 2 2 32764
+[INFO] 50 / 200 repetisi selesai...
+[INFO] 100 / 200 repetisi selesai...
+[INFO] 150 / 200 repetisi selesai...
+[INFO] 200 / 200 repetisi selesai...
+
+=======================================================
+ LAPORAN PROFILING PHASENET-Z v2 (N = 200, 100 jendela uji STEAD)
+ Varian                         | 16x8 (aktivasi int16, bobot int8)
+-------------------------------------------------------
+ CPU freq (MHz)                 | 240
+ Ukuran model (byte)            | 83592
+ Tensor arena terpakai (KB)     | 109.496 (dialokasikan 288.0)
+ Latensi Invoke (ms)            | 553.266 +- 0.029 [min 553.189, max 553.383]
+ Latensi prapemrosesan total (ms)| 8.819 +- 0.445 (filter dari awal trace + z-score + kuantisasi)
+ Latensi bandpass 3072 sampel (ms)| 1.732 +- 0.003
+ Daya idle (mW)                 | 297.486  (n = 3000 sampel)
+ Daya selama Invoke (mW)        | 448.518  (n = 110652 sampel)
+ Energi per inferensi (mJ)      | 248.150
+ Energi di atas idle (mJ)       | 83.561
+-------------------------------------------------------
+ VALIDASI PORT (vs TFLite Python)
+   Selisih skor maksimum        : 0.001099
+   Keputusan berbeda            : 0 / 200
+ AKURASI DI PERANGKAT (100 jendela STEAD, ambang 0.2353)
+   TP 47  TN 48  FP 2  FN 3
+   Precision 0.9592  Recall 0.9400  F1 0.9495  FPR 0.0400
+=======================================================
+[INFO] Profiling selesai. Reset board untuk mengulang.

@@ -1,0 +1,40 @@
+�[C��+ښ�j%�(433) heap_init: At 600FE000 len 00002000 (8 KiB): RTCRAM[0m
+[0;32mI (440) spi_flash: detected chip: generic[0m
+[0;32mI (445) spi_flash: flash io: qio[0m
+[0;33mW (448) spi_flash: Detected size(16384k) larger than the size in the binary image header(8192k). Using the size in the binary image header.[0m
+[0;32mI (462) sleep: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (468) sleep: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (476) cpu_start: Starting scheduler on PRO CPU.[0m
+[0;32mI (0) cpu_start: Starting sch
+[INFO] Inisialisasi Profiling PhaseNet-Z v2...
+[INFO] Input scale/zp: 0.182129 / -29, output scale/zp: 0.003906 / -128
+[DIAG] jendela 0: skor 0.792969 (Python 0.808594) | rata-rata P 0.004738 S 0.000006 N 0.991543 | jumlah softmax [0.9961, 1.0000]
+[DIAG] output t=0..3 (raw): -128 -128 127 | -128 -128 127 | -128 -128 127 | -128 -128 127
+[INFO] 50 / 200 repetisi selesai...
+[INFO] 100 / 200 repetisi selesai...
+[INFO] 150 / 200 repetisi selesai...
+[INFO] 200 / 200 repetisi selesai...
+
+=======================================================
+ LAPORAN PROFILING PHASENET-Z v2 (N = 200, 100 jendela uji STEAD)
+ Varian                         | INT8 penuh
+-------------------------------------------------------
+ CPU freq (MHz)                 | 240
+ Ukuran model (byte)            | 75120
+ Tensor arena terpakai (KB)     | 137.355 (dialokasikan 288.0)
+ Latensi Invoke (ms)            | 764.368 +- 0.035 [min 764.268, max 764.455]
+ Latensi prapemrosesan total (ms)| 8.729 +- 0.466 (filter dari awal trace + z-score + kuantisasi)
+ Latensi bandpass 3072 sampel (ms)| 1.733 +- 0.003
+ Daya idle (mW)                 | 301.171  (n = 3000 sampel)
+ Daya selama Invoke (mW)        | 453.422  (n = 152875 sampel)
+ Energi per inferensi (mJ)      | 346.581
+ Energi di atas idle (mJ)       | 116.375
+-------------------------------------------------------
+ VALIDASI PORT (vs TFLite Python)
+   Selisih skor maksimum        : 0.355469
+   Keputusan berbeda            : 2 / 200
+ AKURASI DI PERANGKAT (100 jendela STEAD, ambang 0.0742)
+   TP 49  TN 38  FP 12  FN 1
+   Precision 0.8033  Recall 0.9800  F1 0.8829  FPR 0.2400
+=======================================================
+[INFO] Profiling selesai. Reset board untuk mengulang.

@@ -1,0 +1,145 @@
+{
+ "tensorflow": "2.15.0",
+ "os": "macOS-27.2.1-arm64-arm-64bit",
+ "python": "3.11.15",
+ "n_limit": 0,
+ "tolerance_f1": 0.0005,
+ "calibration_windows": 300,
+ "config_seed": 42,
+ "seeds": {
+  "42": {
+   "fp32": {
+    "threshold": 0.20017977058887482,
+    "f1": 0.9672090112640802,
+    "recall": 0.9662898869660899,
+    "precision": 0.968129885748647,
+    "fpr": 0.03180636127225445,
+    "stored_threshold": 0.20017936825752258,
+    "stored_f1": 0.9672090112640802,
+    "threshold_diff": 4.023313522338867e-07,
+    "f1_diff_points": 0.0,
+    "passed": true,
+    "seconds": 4.9,
+    "peak_rss_mb": 3110
+   },
+   "16x8": {
+    "threshold": 0.235321044921875,
+    "f1": 0.9667516624168792,
+    "recall": 0.9670901270381115,
+    "precision": 0.9664134346261496,
+    "fpr": 0.033606721344268856,
+    "stored_threshold": 0.235321044921875,
+    "stored_f1": 0.9667516624168792,
+    "threshold_diff": 0.0,
+    "f1_diff_points": 0.0,
+    "passed": true,
+    "seconds": 58.3,
+    "peak_rss_mb": 3110
+   },
+   "int8": {
+    "threshold": 0.07421875,
+    "f1": 0.8236677115987461,
+    "recall": 0.946183855156547,
+    "precision": 0.7292421555778275,
+    "fpr": 0.35127025405081014,
+    "stored_threshold": 0.07421875,
+    "stored_f1": 0.8236677115987461,
+    "threshold_diff": 0.0,
+    "f1_diff_points": 0.0,
+    "passed": true,
+    "seconds": 7.5,
+    "peak_rss_mb": 3110
+   }
+  },
+  "43": {
+   "fp32": {
+    "threshold": 0.22251839935779572,
+    "f1": 0.9628883629588599,
+    "recall": 0.9563869160748224,
+    "precision": 0.9694788075441086,
+    "fpr": 0.030106021204240847,
+    "stored_threshold": 0.22251810133457184,
+    "stored_f1": 0.9628883629588599,
+    "threshold_diff": 2.980232238769531e-07,
+    "f1_diff_points": 0.0,
+    "passed": true,
+    "seconds": 4.8,
+    "peak_rss_mb": 3129
+   },
+   "16x8": {
+    "threshold": 0.19158935546875,
+    "f1": 0.9621443216482473,
+    "recall": 0.9622886866059818,
+    "precision": 0.962,
+    "fpr": 0.03800760152030406,
+    "stored_threshold": 0.19158935546875,
+    "stored_f1": 0.9621443216482473,
+    "threshold_diff": 0.0,
+    "f1_diff_points": 0.0,
+    "passed": true,
+    "seconds": 58.7,
+    "peak_rss_mb": 3129
+   },
+   "int8": {
+    "threshold": 0.00390625,
+    "f1": 0.7738393475827515,
+    "recall": 0.7261178353506051,
+    "precision": 0.8282747603833865,
+    "fpr": 0.15053010602120423,
+    "stored_threshold": 0.00390625,
+    "stored_f1": 0.7738393475827515,
+    "threshold_diff": 0.0,
+    "f1_diff_points": 0.0,
+    "passed": true,
+    "seconds": 7.6,
+    "peak_rss_mb": 3129
+   }
+  },
+  "44": {
+   "fp32": {
+    "threshold": 0.17349249124526978,
+    "f1": 0.96064803240162,
+    "recall": 0.960888266479944,
+    "precision": 0.9604079184163168,
+    "fpr": 0.03960792158431686,
+    "stored_threshold": 0.17349258065223694,
+    "stored_f1": 0.96064803240162,
+    "threshold_diff": -8.940696716308594e-08,
+    "f1_diff_points": 0.0,
+    "passed": true,
+    "seconds": 5.4,
+    "peak_rss_mb": 3129
+   },
+   "16x8": {
+    "threshold": 0.164886474609375,
+    "f1": 0.9607980049875311,
+    "recall": 0.9634890467140143,
+    "precision": 0.9581219536456779,
+    "fpr": 0.042108421684336865,
+    "stored_threshold": 0.164886474609375,
+    "stored_f1": 0.9607980049875311,
+    "threshold_diff": 0.0,
+    "f1_diff_points": 0.0,
+    "passed": true,
+    "seconds": 60.8,
+    "peak_rss_mb": 3129
+   },
+   "int8": {
+    "threshold": 0.94140625,
+    "f1": 0.8395379872072154,
+    "recall": 0.9124737421226368,
+    "precision": 0.7773990114198057,
+    "fpr": 0.26125225045009004,
+    "stored_threshold": 0.94140625,
+    "stored_f1": 0.8395379872072154,
+    "threshold_diff": 0.0,
+    "f1_diff_points": 0.0,
+    "passed": true,
+    "seconds": 7.6,
+    "peak_rss_mb": 3129
+   }
+  }
+ },
+ "peak_rss_mb": 3129,
+ "all_passed": true
+}

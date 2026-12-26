@@ -215,6 +215,180 @@ void TransposeConvFastF32(const ConvParams& params, int in_w, int cin, const flo
   }
 }
 
+
+// ---------------------------------------------------------------------------------------------
+// Controlled variants of the TRANSPOSE_CONV kernel, to separate the sources of the speed-up of the replacement kernel.
+// All variants give exactly the output of the reference kernel; they differ only in how the work is organised.
+//   V0  reference kernel of the library (build with -DTCONV_REF)
+//   V1  loop order of the reference (scatter), no Offset() calls (pointer arithmetic), accumulation in memory
+//       (output tensor in Float32, scratch buffer when quantized), second pass for bias and activation
+//   V2  loop order of the replacement (gather), accumulation in memory through a volatile accumulator (one load and
+//       one store per multiply-accumulate), second pass for bias and activation
+//   V3  replacement kernel: gather, accumulation in a register, one pass (the default)
+// Select with -DTCONV_VARIANT=1, 2 or 3. Quantized V1 and V2 need the int32 (INT8) or int64 (16x8) scratch buffer of the
+// reference kernel, which Prepare then requests. The functions are always compiled so that the host test can call each one.
+// ---------------------------------------------------------------------------------------------
+#ifndef TCONV_VARIANT
+#define TCONV_VARIANT 3
+#endif
+#if TCONV_VARIANT < 1 || TCONV_VARIANT > 3
+#error "TCONV_VARIANT must be 1, 2 or 3"
+#endif
+
+inline void TconvFinishF32(const ConvParams& params, const float* bias, int out_w, int cout, float* output) {
+  const float amin = params.float_activation_min, amax = params.float_activation_max;
+  for (int ox = 0; ox < out_w; ++ox) {
+    for (int oc = 0; oc < cout; ++oc) {
+      float acc = output[ox * cout + oc];
+      if (bias) acc += bias[oc];
+      acc = std::max(acc, amin); acc = std::min(acc, amax);
+      output[ox * cout + oc] = acc;
+    }
+  }
+}
+
+template <typename TIn, typename TAcc>
+inline void TconvFinishQ(const ConvParams& params, const int32_t* mult, const int32_t* shift, const TAcc* bias, const TAcc* scratch,
+                         int out_w, int cout, TIn* output, int32_t out_offset, bool add_offsets) {
+  const int32_t amin = params.quantized_activation_min, amax = params.quantized_activation_max;
+  for (int ox = 0; ox < out_w; ++ox) {
+    for (int oc = 0; oc < cout; ++oc) {
+      TAcc acc = scratch[ox * cout + oc];
+      if (bias) acc += bias[oc];
+      int32_t sc = MultiplyByQuantizedMultiplier(acc, mult[oc], shift[oc]);
+      if (add_offsets) sc += out_offset;
+      sc = std::max(sc, amin); sc = std::min(sc, amax);
+      output[ox * cout + oc] = static_cast<TIn>(sc);
+    }
+  }
+}
+
+// V1, Float32.
+void TransposeConvV1F32(const ConvParams& params, int in_w, int cin, const float* input, int fw, int cout, const float* filter,
+                        const float* bias, int out_w, float* output) {
+  const int stride = params.stride_width, pad = params.padding_values.width;
+  const int n = out_w * cout, fstep = fw * cin;
+  for (int i = 0; i < n; ++i) output[i] = 0.0f;
+  for (int ix = 0; ix < in_w; ++ix) {
+    const int origin = ix * stride - pad;
+    for (int ic = 0; ic < cin; ++ic) {
+      const float iv = input[ix * cin + ic];
+      for (int fx = 0; fx < fw; ++fx) {
+        const int ox = origin + fx;
+        if (ox < 0 || ox >= out_w) continue;
+        const float* fp = filter + fx * cin + ic;
+        float* op = output + ox * cout;
+        for (int oc = 0; oc < cout; ++oc) op[oc] += iv * fp[oc * fstep];
+      }
+    }
+  }
+  TconvFinishF32(params, bias, out_w, cout, output);
+}
+
+// V2, Float32.
+void TransposeConvV2F32(const ConvParams& params, int in_w, int cin, const float* input, int fw, int cout, const float* filter,
+                        const float* bias, int out_w, float* output) {
+  const int stride = params.stride_width, pad = params.padding_values.width;
+  for (int ox = 0; ox < out_w; ++ox) {
+    int lo = ox + pad - fw + 1; int ix0 = lo <= 0 ? 0 : (lo + stride - 1) / stride; int hi = ox + pad; int ix1 = hi < 0 ? -1 : hi / stride;
+    if (ix1 > in_w - 1) ix1 = in_w - 1;
+    for (int oc = 0; oc < cout; ++oc) {
+      volatile float* o = output + ox * cout + oc;
+      *o = 0.0f;
+      for (int ix = ix0; ix <= ix1; ++ix) {
+        const int fx = ox + pad - ix * stride;
+        const float* in = input + ix * cin;
+        const float* fl = filter + (oc * fw + fx) * cin;
+        for (int ic = 0; ic < cin; ++ic) *o = *o + in[ic] * fl[ic];
+      }
+    }
+  }
+  TconvFinishF32(params, bias, out_w, cout, output);
+}
+
+// V1, quantized.
+template <typename TIn, typename TAcc>
+void TransposeConvV1(const ConvParams& params, const int32_t* mult, const int32_t* shift, int in_w, int cin, const TIn* input,
+                     int fw, int cout, const int8_t* filter, const TAcc* bias, int out_w, TIn* output, int32_t in_offset,
+                     int32_t out_offset, bool add_offsets, TAcc* scratch) {
+  const int stride = params.stride_width, pad = params.padding_values.width;
+  const int n = out_w * cout, fstep = fw * cin;
+  for (int i = 0; i < n; ++i) scratch[i] = 0;
+  for (int ix = 0; ix < in_w; ++ix) {
+    const int origin = ix * stride - pad;
+    for (int ic = 0; ic < cin; ++ic) {
+      const int32_t iv = static_cast<int32_t>(input[ix * cin + ic]) + (add_offsets ? in_offset : 0);
+      for (int fx = 0; fx < fw; ++fx) {
+        const int ox = origin + fx;
+        if (ox < 0 || ox >= out_w) continue;
+        const int8_t* fp = filter + fx * cin + ic;
+        TAcc* sp = scratch + ox * cout;
+        for (int oc = 0; oc < cout; ++oc) sp[oc] += static_cast<TAcc>(iv * static_cast<int32_t>(fp[oc * fstep]));
+      }
+    }
+  }
+  TconvFinishQ<TIn, TAcc>(params, mult, shift, bias, scratch, out_w, cout, output, out_offset, add_offsets);
+}
+
+// V2, quantized.
+template <typename TIn, typename TAcc>
+void TransposeConvV2(const ConvParams& params, const int32_t* mult, const int32_t* shift, int in_w, int cin, const TIn* input,
+                     int fw, int cout, const int8_t* filter, const TAcc* bias, int out_w, TIn* output, int32_t in_offset,
+                     int32_t out_offset, bool add_offsets, TAcc* scratch) {
+  const int stride = params.stride_width, pad = params.padding_values.width;
+  for (int ox = 0; ox < out_w; ++ox) {
+    int lo = ox + pad - fw + 1; int ix0 = lo <= 0 ? 0 : (lo + stride - 1) / stride; int hi = ox + pad; int ix1 = hi < 0 ? -1 : hi / stride;
+    if (ix1 > in_w - 1) ix1 = in_w - 1;
+    for (int oc = 0; oc < cout; ++oc) {
+      volatile TAcc* o = scratch + ox * cout + oc;
+      *o = 0;
+      for (int ix = ix0; ix <= ix1; ++ix) {
+        const int fx = ox + pad - ix * stride;
+        const TIn* in = input + ix * cin;
+        const int8_t* fl = filter + (oc * fw + fx) * cin;
+        for (int ic = 0; ic < cin; ++ic) *o = *o + static_cast<TAcc>((static_cast<int32_t>(in[ic]) + (add_offsets ? in_offset : 0)) * static_cast<int32_t>(fl[ic]));
+      }
+    }
+  }
+  TconvFinishQ<TIn, TAcc>(params, mult, shift, bias, scratch, out_w, cout, output, out_offset, add_offsets);
+}
+
+// Dispatch by the compile-time variant. For V3 the scratch pointer is unused.
+inline void TransposeConvDispatchF32(const ConvParams& params, int in_w, int cin, const float* input, int fw, int cout,
+                                     const float* filter, const float* bias, int out_w, float* output) {
+#if TCONV_VARIANT == 1
+  TransposeConvV1F32(params, in_w, cin, input, fw, cout, filter, bias, out_w, output);
+#elif TCONV_VARIANT == 2
+  TransposeConvV2F32(params, in_w, cin, input, fw, cout, filter, bias, out_w, output);
+#else
+  TransposeConvFastF32(params, in_w, cin, input, fw, cout, filter, bias, out_w, output);
+#endif
+}
+
+template <typename TIn, typename TAcc>
+inline void TransposeConvDispatch(const ConvParams& params, const int32_t* mult, const int32_t* shift, int in_w, int cin, const TIn* input,
+                                  int fw, int cout, const int8_t* filter, const TAcc* bias, int out_w, TIn* output, int32_t in_offset,
+                                  int32_t out_offset, bool add_offsets, TAcc* scratch) {
+#if TCONV_VARIANT == 1
+  TransposeConvV1<TIn, TAcc>(params, mult, shift, in_w, cin, input, fw, cout, filter, bias, out_w, output, in_offset, out_offset, add_offsets, scratch);
+#elif TCONV_VARIANT == 2
+  TransposeConvV2<TIn, TAcc>(params, mult, shift, in_w, cin, input, fw, cout, filter, bias, out_w, output, in_offset, out_offset, add_offsets, scratch);
+#else
+  (void)scratch;
+  TransposeConvFast<TIn, TAcc>(params, mult, shift, in_w, cin, input, fw, cout, filter, bias, out_w, output, in_offset, out_offset, add_offsets);
+#endif
+}
+
+template <typename TAcc>
+inline TAcc* TconvScratch(TfLiteContext* context, const OpData& data) {
+#if TCONV_VARIANT == 3
+  (void)context; (void)data;
+  return nullptr;
+#else
+  return static_cast<TAcc*>(context->GetScratchBuffer(context, data.scratch_buffer_index));
+#endif
+}
+
 void* TransposeConvInit(TfLiteContext* context, const char* buffer,
                         size_t length) {
   TFLITE_DCHECK(context->AllocatePersistentBuffer != nullptr);
@@ -275,7 +449,7 @@ TfLiteStatus TransposeConvPrepare(TfLiteContext* context, TfLiteNode* node) {
   }
 
   // Quantized kernels use an int32 scratch buffer.
-  if (!data->fast && input->type == kTfLiteInt8) {
+  if ((!data->fast || TCONV_VARIANT != 3) && input->type == kTfLiteInt8) {
     TFLITE_DCHECK(context->RequestScratchBufferInArena != nullptr);
     TFLITE_DCHECK(context->RequestScratchBufferInArena(
                       context,
@@ -284,7 +458,7 @@ TfLiteStatus TransposeConvPrepare(TfLiteContext* context, TfLiteNode* node) {
   }
 
   // Quantized 16x8 kernels use an int64 scratch buffer.
-  if (!data->fast && input->type == kTfLiteInt16) {
+  if ((!data->fast || TCONV_VARIANT != 3) && input->type == kTfLiteInt16) {
     TFLITE_DCHECK(context->RequestScratchBufferInArena != nullptr);
     TFLITE_DCHECK(context->RequestScratchBufferInArena(
                       context,
@@ -380,7 +554,7 @@ TfLiteStatus TransposeConvEval(TfLiteContext* context, TfLiteNode* node) {
                                &op_params.float_activation_max);
 
       if (data.fast) {
-        TransposeConvFastF32(op_params, input->dims->data[2], input->dims->data[3], tflite::micro::GetTensorData<float>(input), filter->dims->data[2], filter->dims->data[0],
+        TransposeConvDispatchF32(op_params, input->dims->data[2], input->dims->data[3], tflite::micro::GetTensorData<float>(input), filter->dims->data[2], filter->dims->data[0],
                              tflite::micro::GetTensorData<float>(filter), tflite::micro::GetOptionalTensorData<float>(bias), output->dims->data[2], tflite::micro::GetTensorData<float>(output));
         break;
       }
@@ -406,10 +580,10 @@ TfLiteStatus TransposeConvEval(TfLiteContext* context, TfLiteNode* node) {
     }
     case kTfLiteInt8: {
       if (data.fast) {
-        TransposeConvFast<int8_t, int32_t>(data.params, data.per_channel_output_multiplier, data.per_channel_output_shift, input->dims->data[2], input->dims->data[3],
+        TransposeConvDispatch<int8_t, int32_t>(data.params, data.per_channel_output_multiplier, data.per_channel_output_shift, input->dims->data[2], input->dims->data[3],
                                            tflite::micro::GetTensorData<int8_t>(input), filter->dims->data[2], filter->dims->data[0], tflite::micro::GetTensorData<int8_t>(filter),
                                            tflite::micro::GetOptionalTensorData<int32_t>(bias), output->dims->data[2], tflite::micro::GetTensorData<int8_t>(output),
-                                           data.params.input_offset, data.params.output_offset, true);
+                                           data.params.input_offset, data.params.output_offset, true, TconvScratch<int32_t>(context, data));
         break;
       }
       int32_t* scratch_buffer = static_cast<int32_t*>(
@@ -437,9 +611,9 @@ TfLiteStatus TransposeConvEval(TfLiteContext* context, TfLiteNode* node) {
     }
     case kTfLiteInt16: {
       if (data.fast) {
-        TransposeConvFast<int16_t, int64_t>(data.params, data.per_channel_output_multiplier, data.per_channel_output_shift, input->dims->data[2], input->dims->data[3],
+        TransposeConvDispatch<int16_t, int64_t>(data.params, data.per_channel_output_multiplier, data.per_channel_output_shift, input->dims->data[2], input->dims->data[3],
                                             tflite::micro::GetTensorData<int16_t>(input), filter->dims->data[2], filter->dims->data[0], tflite::micro::GetTensorData<int8_t>(filter),
-                                            tflite::micro::GetOptionalTensorData<int64_t>(bias), output->dims->data[2], tflite::micro::GetTensorData<int16_t>(output), 0, 0, false);
+                                            tflite::micro::GetOptionalTensorData<int64_t>(bias), output->dims->data[2], tflite::micro::GetTensorData<int16_t>(output), 0, 0, false, TconvScratch<int64_t>(context, data));
         break;
       }
       auto* scratch_buffer = static_cast<int64_t*>(

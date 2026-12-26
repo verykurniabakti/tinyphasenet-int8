@@ -1,0 +1,76 @@
+%�(420) cpu_start: Pro cpu up.[0m
+[0;32mI (424) cpu_start: Starting app cpu, entry point is 0x40375d0c[0m
+[0;32mI (0) cpu_start: App cpu up.[0m
+[0;32mI (843) spiram: SPI SRAM memory test OK[0m
+[0;32mI (852) cpu_start: Pro cpu start user code[0m
+[0;32mI (852) cpu_start: cpu freq: 240000000[0m
+[0;32mI (852) cpu_start: Application information:[0m
+[0;32mI (855) cpu_start: Project name:     phasenet_z_profiling_v2[0m
+[0;32mI (861) cpu_start: App version:      1[0m
+[0;32mI (865) cpu_start: Compile time:     Dec 25 2026 11:37:28[0m
+[0;32mI (871) cpu_start: ELF file SHA256:  5d0152f1d65242bd...[0m
+[0;32mI (877) cpu_start: ESP-IDF:          4.4.7[0m
+[0;32mI (882) cpu_start: Min chip rev:     v0.0[0m
+[0;32mI (887) cpu_start: Max chip rev:     v0.99 [0m
+[0;32mI (892) cpu_start: Chip rev:         v0.2[0m
+[0;32mI (897) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (904) heap_init: At 3FC9A210 len 0004F500 (317 KiB): D/IRAM[0m
+[0;32mI (910) heap_init: At 3FCE9710 len 00005724 (21 KiB): STACK/DIRAM[0m
+[0;32mI (917) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM[0m
+[0;32mI (923) heap_init: At 600FE000 len 00002000 (8 KiB): RTCRAM[0m
+[0;32mI (929) spiram: Adding pool of 8192K of external SPI memory to heap allocator[0m
+[0;32mI (938) spi_flash: detected chip: generic[0m
+[0;32mI (942) spi_flash: flash io: qio[0m
+[0;33mW (946) spi_flash: Detected size(16384k) larger than the size in the binary image header(8192k). Using the size in the binary image header.[0m
+[0;32mI (959) sleep: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (966) sleep: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (973) cpu_start: Starting scheduler on PRO CPU.[0m
+[0;32mI (0) cpu_start: Starting scheduler on APP CPU.[0m
+[0;32mI (988) spiram: Reserving pool of 32K of internal memory for DMA/int
+[INFO] Inisialisasi Profiling PhaseNet-Z v2...
+[INFO] Input scale/zp: 0.000866 / 0, output scale/zp: 0.000031 / 0
+[DIAG] jendela 0: skor 0.844727 (Python 0.844727) | rata-rata P 0.008338 S 0.007059 N 0.984600 | jumlah softmax [1.0000, 1.0001]
+[DIAG] output t=0..3 (raw): 2 10 32755 | 2 9 32756 | 2 2 32764 | 2 2 32764
+[0;31mE (10190) task_wdt: Task watchdog got triggered. The following tasks did not reset the watchdog in time:[0m
+[0;31mE (10190) task_wdt:  - IDLE1 (CPU 1)[0m
+[0;31mE (10190) task_wdt: Tasks currently running:[0m
+[0;31mE (10190) task_wdt: CPU 0: PowerSampler[0m
+[0;31mE (10190) task_wdt: CPU 1: Profiling[0m
+[0;31mE (10190) task_wdt: Print CPU 0 (current core) backtrace[0m
+
+
+Backtrace: 0x4202427A:0x3FC93C70 0x40376ED9:0x3FC93CA0 0x400559DD:0x3FCEB6A0 0x4037E166:0x3FCEB6B0 0x4037C0F8:0x3FCEB6D0 0x4201FEA3:0x3FCEB710 0x4201FFEE:0x3FCEB760 0x4201BD01:0x3FCEB840 0x42005F35:0x3FCEB880 0x420061C6:0x3FCEB8B0 0x42002C80:0x3FCEB8D0
+
+[0;31mE (10190) task_wdt: Print CPU 1 backtrace[0m
+
+
+Backtrace: 0x40376579:0x3FC94280 0x40376ED9:0x3FC942A0 0x42005BB1:0x3FC9E6B0 0x42017DCA:0x3FC9EA40 0x4200778A:0x3FC9EA70 0x4200261A:0x3FC9EA90
+
+[INFO] 50 / 200 repetisi selesai...
+[INFO] 100 / 200 repetisi selesai...
+[INFO] 150 / 200 repetisi selesai...
+[INFO] 200 / 200 repetisi selesai...
+
+=======================================================
+ LAPORAN PROFILING PHASENET-Z v2 (N = 200, 100 jendela uji STEAD)
+ Varian                         | 16x8 (aktivasi int16, bobot int8)
+-------------------------------------------------------
+ CPU freq (MHz)                 | 240
+ Ukuran model (byte)            | 83592
+ Tensor arena terpakai (KB)     | 265.512 (dialokasikan 1024.0)
+ Latensi Invoke (ms)            | 1112.882 +- 0.905 [min 1112.707, max 1125.634]
+ Latensi prapemrosesan total (ms)| 8.822 +- 0.443 (filter dari awal trace + z-score + kuantisasi)
+ Latensi bandpass 3072 sampel (ms)| 1.725 +- 0.003
+ Daya idle (mW)                 | 297.491  (n = 3000 sampel)
+ Daya selama Invoke (mW)        | 455.041  (n = 222475 sampel)
+ Energi per inferensi (mJ)      | 506.408
+ Energi di atas idle (mJ)       | 175.335
+-------------------------------------------------------
+ VALIDASI PORT (vs TFLite Python)
+   Selisih skor maksimum        : 0.001099
+   Keputusan berbeda            : 0 / 200
+ AKURASI DI PERANGKAT (100 jendela STEAD, ambang 0.2353)
+   TP 47  TN 48  FP 2  FN 3
+   Precision 0.9592  Recall 0.9400  F1 0.9495  FPR 0.0400
+=======================================================
+[INFO] Profiling selesai. Reset board untuk mengulang.

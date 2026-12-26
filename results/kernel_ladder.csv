@@ -1,0 +1,22 @@
+model,arena,kernel,latency_ms,energy_above_idle_mj,speedup,differing_decisions,onboard_f1
+Separable Float32,PSRAM,Library kernel (unmodified),401.9,61.3,,0/100,0.9495
+Separable Float32,PSRAM,"V0 reference path, corrected",401.7,61.4,1.00,0/100,0.9495
+Separable Float32,PSRAM,V1 no tensor offsets,385.4,65.7,1.04,0/100,0.9495
+Separable Float32,PSRAM,"V2 gather order, memory accumulation",210.6,36.9,1.91,0/100,0.9495
+Separable Float32,PSRAM,V3 replacement kernel,192.4,32.9,2.09,0/100,0.9495
+Separable 8/8,SRAM,Library kernel (unmodified),764.4,116.4,,2/200,0.8829
+Separable 8/8,SRAM,"V0 reference path, corrected",764.1,115.9,1.00,2/200,0.8829
+Separable 8/8,SRAM,V1 no tensor offsets,222.8,36.5,3.43,2/200,0.8829
+Separable 8/8,SRAM,"V2 gather order, memory accumulation",235.4,38.7,3.25,2/200,0.8829
+Separable 8/8,SRAM,V3 replacement kernel,208.2,32.6,3.67,2/200,0.8829
+Separable 8/16,PSRAM,Library kernel (unmodified),1113.2,175.6,,98/200,0.0000
+Separable 8/16,PSRAM,"V0 reference path, corrected",1112.9,175.3,1.00,0/200,0.9495
+Separable 8/16,PSRAM,V1 no tensor offsets,615.9,98.5,1.81,0/200,0.9495
+Separable 8/16,PSRAM,"V2 gather order, memory accumulation",629.5,98.9,1.77,0/200,0.9495
+Separable 8/16,PSRAM,V3 replacement kernel,560.7,87.1,1.99,0/200,0.9495
+Separable 8/16,PSRAM,"V3 replacement kernel, arena in SRAM",553.3,83.6,2.01,0/200,0.9495
+Standard 8/8,SRAM,Library kernel (unmodified),811.8,122.9,,0/200,0.9901
+Standard 8/8,SRAM,V3 replacement kernel,255.8,38.7,3.17,0/200,0.9901
+Standard 8/16,PSRAM,Library kernel (unmodified),1715.9,257.0,,100/200,0.0000
+Standard 8/16,PSRAM,V3 replacement kernel,1163.1,168.8,1.48,0/200,1.0000
+Standard 8/16,PSRAM,"V3 replacement kernel, arena in SRAM",1156.3,164.6,1.48,0/200,1.0000
