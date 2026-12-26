@@ -14,8 +14,8 @@
 
 using namespace tflite;
 
-// Sensitivity check of this test: with -DMUTASI the padding given to V1 and V2 is shifted by one, so the test MUST report differences for them.
-#ifdef MUTASI
+// Sensitivity check of this test: with -DMUTATION the padding given to V1 and V2 is shifted by one, so the test MUST report differences for them.
+#ifdef MUTATION
 #define PERTURB(p) (p).padding_values.width += 1
 #else
 #define PERTURB(p) ((void)0)

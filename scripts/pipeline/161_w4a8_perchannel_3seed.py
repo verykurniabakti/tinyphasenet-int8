@@ -20,7 +20,7 @@ ev = importlib.import_module('04_evaluate')
 SEEDS = [42, 43, 44]; N_CALIB = 300; OUT = 'results/final/w4a8_perchannel_3seed.json'; MD = 'models/quant_spectrum'; os.makedirs(MD, exist_ok=True)
 SET_NAMES = ['stead_val', 'stead_test', 'instance_test', 'ethz_test', 'txed_test']
 FAM = {'1ch': dict(K=1, sep='models/svariants/s10_w1_seed{sd}.keras'), '3ch': dict(K=3, sep='models/ablation_final/pndw_seed{sd}.keras')}
-VARIAN = os.environ.get('VARIAN', 'pc,pcmse,pcmse_mix').split(',')   # 'pcmse_a16' = complement after the one-channel result: 4-bit pcmse weights with 16-bit activations (16x8 conversion); not part of the pre-registration
+VARIANTS = os.environ.get('VARIANTS', 'pc,pcmse,pcmse_mix').split(',')   # 'pcmse_a16' = complement after the one-channel result: 4-bit pcmse weights with 16-bit activations (16x8 conversion); not part of the pre-registration
 CAND = np.linspace(0.30, 1.00, 36)
 
 
@@ -44,10 +44,10 @@ def q8(w, axis):
     return np.moveaxis(out.reshape(sh), 0, axis).astype(np.float32)
 
 
-def snap_model(path, varian):
-    m = tf.keras.models.load_model(path, compile=False); mse = varian != 'pc'; nw = 0
+def snap_model(path, variant):
+    m = tf.keras.models.load_model(path, compile=False); mse = variant != 'pc'; nw = 0
     kernel_layers = [l for l in m.layers if any(('kernel' in w.name) for w in l.weights)]
-    skip8 = {kernel_layers[0].name, 'prob_output'} if varian == 'pcmse_mix' else set()
+    skip8 = {kernel_layers[0].name, 'prob_output'} if variant == 'pcmse_mix' else set()
     for l in m.layers:
         ws = l.get_weights()
         if not ws: continue
@@ -101,16 +101,16 @@ def run_family(name, cfg, res):
 
     R = res.setdefault(name, {}); paths = {}; info = {}
     for sd in SEEDS:
-        for v in VARIAN:
+        for v in VARIANTS:
             m, nw = snap_model(cfg['sep'].format(sd=sd), 'pcmse' if v == 'pcmse_a16' else v); blob = (tflite_16x8 if v == 'pcmse_a16' else tflite_int8)(m, K, make_gen()); p = f'{MD}/{name}_w4a8_{v}_seed{sd}.tflite'; open(p, 'wb').write(blob)
             paths[(sd, v)] = p; info[(sd, v)] = dict(bytes_int8=len(blob), n_weights_4bit=int(nw), bytes_packed=int(len(blob) - nw // 2))
             del m; tf.keras.backend.clear_session(); gc.collect()
-        print(name, 'seed', sd, 'dikonversi', {v: info[(sd, v)]['bytes_packed'] for v in VARIAN}, flush=True)
+        print(name, 'seed', sd, 'converted', {v: info[(sd, v)]['bytes_packed'] for v in VARIANTS}, flush=True)
     scores = {k: {} for k in paths}; labels = {}
     for n in SET_NAMES:
         meta, z = SETS[n]; X, y = win(meta, z); labels[n] = y
         for k, p in paths.items(): scores[k][n] = ev.scores_tflite(p, X)
-        del X; gc.collect(); print(name, 'set', n, 'dinilai', flush=True)
+        del X; gc.collect(); print(name, 'set', n, 'scored', flush=True)
     for (sd, v), sc in scores.items():
         thr = ev.pick_threshold(labels['stead_val'], sc['stead_val']); r = R.setdefault(str(sd), {}).setdefault(v, {}); r.update(info[(sd, v)]); r['thr'] = float(thr); r['quality'] = {}
         for n in SET_NAMES[1:]:

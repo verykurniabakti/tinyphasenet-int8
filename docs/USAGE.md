@@ -14,9 +14,10 @@ the [README](../README.md); for worked examples see [TUTORIAL.md](TUTORIAL.md).
 - **Outputs** go to `results/final/` (JSON), `models/` (TensorFlow Lite files) or `_out/` (temporary summaries, ignored by git).
 - **Formats** are named by the bits of weights/activations: Float32 (32/32), 16x8 = 8/16 (8-bit weights, 16-bit activations), INT8 = 8/8, and the
   4-bit variants W4A16 and W4A8 (accuracy emulation only).
-- **Language of the device logs.** The ESP32-S3 firmware prints its report in Indonesian and the shipped raw logs in `firmware/results_hw/` were
-  recorded with it (`Latensi Invoke` = Invoke latency, `Tensor Arena Digunakan` = tensor arena used, `Energi per Inferensi` = energy per
-  inference, `Kesesuaian Keputusan` = decision agreement). `summarize_device_logs.py` maps these labels; everything else in the repository is English.
+- **Language of the device logs.** The shipped raw logs in `firmware/results_hw/` are kept as recorded, with report labels in Indonesian:
+  `Latensi Invoke` = Invoke latency, `Tensor Arena Digunakan` = tensor arena used, `Daya Idle` = idle power, `Energi per Inferensi` = energy per
+  inference, `Energi Bersih di atas Idle` = net energy above idle, `Kesesuaian Keputusan` = decision agreement. The current firmware prints the English
+  labels, and the summary scripts read both.
 
 ## 1. Smoke test (no dataset)
 
@@ -92,7 +93,18 @@ and imports only; they were not re-run to confirm bit-identical weights (see REA
 - `sh firmware/host_kernel_test/run.sh` builds and runs the equivalence test of the replacement `TRANSPOSE_CONV` kernel against the reference kernel on a computer
   (25,600 cases per format); expected: no mismatching output, see `firmware/host_kernel_test/RESULTS.txt`.
 
-## 7. Result files
+## 7. Summaries of the additional experiments (no dataset)
+
+`python3 scripts/analysis/<script>.py`, run from the repository root; output in `_out/tables/`.
+
+| Script | Reads | Writes |
+|---|---|---|
+| `264_table_remedies_8x8.py` | `quantization_study/results/` | F1-score of the 8/8 remedies |
+| `266_table_energy_above_idle.py` | `firmware/results_hw/session_*.log` | energy above idle and preprocessing latency |
+| `274_table_xiaonet.py` | `results/xiaonet/`, `firmware/results_hw/session_26dec_xiaonet/` | XiaoNet and the three-channel separable model |
+| `275_figure_kernel_ladder.py` (matplotlib) | `results/kernel_ladder.csv` | figure of the kernel versions |
+
+## 8. Result files
 
 `results/final/*.json` are written with two-space (`indent=1`) JSON. Field names are English since v1.0.2 (see `CHANGELOG.md` for the old names).
 Common fields: `mean` and `sd` (mean and sample standard deviation over the seeds), `latency_ms`, `energy_mj`, `arena_kb`, `power_mw`, `f1`, `recall`, `fpr`, `thr` (decision threshold),

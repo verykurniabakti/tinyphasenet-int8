@@ -6,7 +6,7 @@ the power during Invoke(), the energy per inference and the energy above idle.
 
 Seed-to-log mapping: the one that reproduces the device table (checked cell by cell,
 see handover 12.12): seed 42 of the 8/16 and 8/8 separable rows comes from the
-06nov_kernel_baru logs, seeds 43 and 44 from 07nov_seedNN.
+06nov_kernel_new logs, seeds 43 and 44 from 07nov_seedNN.
 
 Consistency check per log: energy above idle = (power during Invoke - idle power) x latency.
 
@@ -25,18 +25,18 @@ OUT = ROOT / '_out' / 'tables'
 OUT.mkdir(parents=True, exist_ok=True)
 
 P = {
-    'idle': r'Daya idle[^|]*\|\s*([\d.]+)',
-    'active': r'Daya (?:aktif|selama invoke)[^|]*\|\s*([\d.]+)',
-    'net': r'Energi (?:bersih )?di atas idle[^|]*\|\s*([\d.]+)',
-    'total': r'Energi per inferensi[^|]*\|\s*([\d.]+)',
-    'pre': r'Latensi prapemrosesan total[^|]*\|\s*([\d.]+)',
-    'bp': r'Latensi bandpass[^|]*\|\s*([\d.]+)',
-    'lat': r'Latensi Invoke \(Mean \+- Std\)\s*\|\s*([\d.]+)|Latensi Invoke \(ms\)\s*\|\s*([\d.]+)',
+    'idle': r'(?:Daya idle|Idle power)[^|]*\|\s*([\d.]+)',
+    'active': r'(?:Daya (?:aktif|selama invoke)|Active power|Power during Invoke)[^|]*\|\s*([\d.]+)',
+    'net': r'(?:Energi (?:bersih )?di atas idle|(?:Net energy|Energy) above idle)[^|]*\|\s*([\d.]+)',
+    'total': r'(?:Energi per inferensi|Energy per inference)[^|]*\|\s*([\d.]+)',
+    'pre': r'(?:Latensi prapemrosesan total|Total preprocessing latency)[^|]*\|\s*([\d.]+)',
+    'bp': r'(?:Latensi bandpass|Bandpass latency)[^|]*\|\s*([\d.]+)',
+    'lat': r'(?:Latensi Invoke|Invoke latency) \(Mean \+- Std\)\s*\|\s*([\d.]+)|(?:Latensi Invoke|Invoke latency) \(ms\)\s*\|\s*([\d.]+)',
 }
 
 
 def parse(name):
-    text = (LOGS / f'sesi_{name}.log').read_text(errors='ignore')
+    text = (LOGS / f'session_{name}.log').read_text(errors='ignore')
     out = {}
     for key, pat in P.items():
         m = re.search(pat, text, re.I)
@@ -54,18 +54,18 @@ def sep(ch, key, seed42):
 
 ROWS = [  # (label, logs of seeds 42, 43, 44)
     ('Single-channel separable Float32', ['07nov_seed42_1ch_fp32_sram_stead', '07nov_seed43_1ch_fp32_sram_stead', '07nov_seed44_1ch_fp32_sram_stead']),
-    ('Single-channel separable 8/16', sep('1ch', '16x8', '06nov_kernel_baru_1ch_16x8_stead')),
-    ('Single-channel separable 8/8', sep('1ch', 'int8', '06nov_kernel_baru_1ch_int8_stead')),
+    ('Single-channel separable 8/16', sep('1ch', '16x8', '06nov_kernel_new_1ch_16x8_stead')),
+    ('Single-channel separable 8/8', sep('1ch', 'int8', '06nov_kernel_new_1ch_int8_stead')),
     ('Three-channel separable Float32', ['07nov_float32_fastpath_3ch_stead', '07nov_seed43_3ch_fp32_stead', '07nov_seed44_3ch_fp32_stead']),
-    ('Three-channel separable 8/16', sep('3ch', '16x8', '06nov_kernel_baru_3ch_16x8_stead')),
-    ('Three-channel separable 8/8', sep('3ch', 'int8', '06nov_kernel_baru_3ch_int8_stead')),
+    ('Three-channel separable 8/16', sep('3ch', '16x8', '06nov_kernel_new_3ch_16x8_stead')),
+    ('Three-channel separable 8/8', sep('3ch', 'int8', '06nov_kernel_new_3ch_int8_stead')),
     None,
-    ('Single-channel standard Float32', [f'10nov_padrao_seed{s}_1ch_fp32_sram_stead' for s in (42, 43, 44)]),
-    ('Single-channel standard 8/16', [f'27nov_padrao_seed{s}_1ch_16x8_stead' for s in (42, 43, 44)]),
-    ('Single-channel standard 8/8', [f'27nov_padrao_seed{s}_1ch_int8_stead' for s in (42, 43, 44)]),
-    ('Three-channel standard Float32', [f'10nov_padrao_seed{s}_3ch_fp32_psram_stead' for s in (42, 43, 44)]),
-    ('Three-channel standard 8/16', [f'27nov_padrao_seed{s}_3ch_16x8_stead' for s in (42, 43, 44)]),
-    ('Three-channel standard 8/8', [f'27nov_padrao_seed{s}_3ch_int8_stead' for s in (42, 43, 44)]),
+    ('Single-channel standard Float32', [f'10nov_standard_seed{s}_1ch_fp32_sram_stead' for s in (42, 43, 44)]),
+    ('Single-channel standard 8/16', [f'27nov_standard_seed{s}_1ch_16x8_stead' for s in (42, 43, 44)]),
+    ('Single-channel standard 8/8', [f'27nov_standard_seed{s}_1ch_int8_stead' for s in (42, 43, 44)]),
+    ('Three-channel standard Float32', [f'10nov_standard_seed{s}_3ch_fp32_psram_stead' for s in (42, 43, 44)]),
+    ('Three-channel standard 8/16', [f'27nov_standard_seed{s}_3ch_16x8_stead' for s in (42, 43, 44)]),
+    ('Three-channel standard 8/8', [f'27nov_standard_seed{s}_3ch_int8_stead' for s in (42, 43, 44)]),
 ]
 
 

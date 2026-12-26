@@ -27,11 +27,11 @@ typedef Adafruit_INA219 InaSensor;
 #ifdef FP32_1CH
 #include "phasenet_fp32_1ch_model.h"
 #include "hw_eval_fp32_1ch.h"
-#define VARIAN_NAME "Float32 satu kanal"
+#define VARIANT_NAME "Float32 single-channel"
 #else
 #include "phasenet_fp32_3ch_model.h"
 #include "hw_eval_fp32_3ch.h"
-#define VARIAN_NAME "Float32 tiga kanal"
+#define VARIANT_NAME "Float32 three-channel"
 #endif
 #define HW_3CH_N FP_N
 #define HW_3CH_THRESHOLD FP_THR
@@ -62,7 +62,7 @@ constexpr int IDLE_MS = 2000;
 
 static float invoke_ms[MEASURE_REPS];
 
-// --- Sampler daya (core 0) ---
+// --- Power sampler (core 0) ---
 enum Phase : int { PHASE_NONE = 0, PHASE_IDLE = 1, PHASE_ACTIVE = 2 };
 static volatile int g_phase = PHASE_NONE;
 static volatile bool g_sampler_run = true;
@@ -119,7 +119,7 @@ float maxPScore() {
 }
 
 void profilingTask(void*) {
-  Serial.println("[TASK] Memulai rangkaian profiling PhaseNet 3-Kanal 16x8...");
+  Serial.println("[TASK] Starting the profiling sequence for PhaseNet 3-channel 16x8...");
 
   if (g_has_ina219) {
     g_phase = PHASE_IDLE;
@@ -131,7 +131,7 @@ void profilingTask(void*) {
   float max_abs_diff = 0.0f;
   int mismatched_decisions = 0;
 
-  Serial.println("[INFO] Menjalankan pemanasan & iterasi pengukuran...");
+  Serial.println("[INFO] Running warm-up and measurement iterations...");
   for (int r = -WARMUP_REPS; r < MEASURE_REPS; r++) {
     const int w = (r + WARMUP_REPS) % HW_3CH_N;
 
@@ -148,7 +148,7 @@ void profilingTask(void*) {
     if (r >= 0 && g_has_ina219) g_phase = PHASE_NONE;
 
     if (st != kTfLiteOk) {
-      Serial.println("[ERROR] interpreter->Invoke() gagal!");
+      Serial.println("[ERROR] interpreter->Invoke() failed!");
       break;
     }
 
@@ -176,11 +176,11 @@ void profilingTask(void*) {
       if (pred != (HW_3CH_PY_SCORES[w] >= HW_3CH_THRESHOLD)) mismatched_decisions++;
 
       if ((r + 1) % 10 == 0 || r == 0) {
-        Serial.printf("[PROG] Repetisi %2d/%2d: Latensi = %7.2f ms | Skor P = %.5f (Py = %.5f, selisih = %.6f)\n",
+        Serial.printf("[PROG] Repetition %2d/%2d: latency = %7.2f ms | P score = %.5f (Py = %.5f, difference = %.6f)\n",
                       r + 1, MEASURE_REPS, elapsed_ms, score, HW_3CH_PY_SCORES[w], diff);
       }
     } else {
-      Serial.printf("[WARM] Warmup %d: Latensi = %7.2f ms | Skor P = %.5f (Py = %.5f)\n",
+      Serial.printf("[WARM] Warmup %d: latency = %7.2f ms | P score = %.5f (Py = %.5f)\n",
                     r + WARMUP_REPS + 1, elapsed_ms, score, HW_3CH_PY_SCORES[w]);
     }
 
@@ -196,42 +196,42 @@ void profilingTask(void*) {
   const double active_mW = (g_has_ina219 && g_n[PHASE_ACTIVE]) ? g_sum_mW[PHASE_ACTIVE] / g_n[PHASE_ACTIVE] : 0.0;
 
   Serial.println("\n=======================================================");
-  Serial.printf(" HASIL PENGUKURAN EMPIRIS PHASENET 3-KANAL (" VARIAN_NAME ")\n");
+  Serial.printf(" MEASUREMENT RESULTS, PHASENET 3-CHANNEL (" VARIANT_NAME ")\n");
   Serial.printf(" Model                          | Float32 (seed 42)\n");
   Serial.printf(" Input Tensor                   | [1, %d, %d] (" QOUT_NAME ")\n", HW_3CH_WINDOW, HW_3CH_CHANNELS);
   Serial.printf(" Output Tensor                  | [1, %d, %d] (" QOUT_NAME ")\n", HW_3CH_WINDOW, HW_3CH_CHANNELS);
   Serial.println("-------------------------------------------------------");
   Serial.printf(" CPU Frequency                  | %d MHz\n", getCpuFrequencyMhz());
-  Serial.printf(" Ukuran Bobot Model (Flash)     | %u byte (%.2f KB)\n", g_model_3ch_16x8_len, g_model_3ch_16x8_len / 1024.0);
-  Serial.printf(" Lokasi Tensor Arena            | %s\n", arena_location);
-  Serial.printf(" Tensor Arena Digunakan         | %.2f KB (dari alokasi %.2f KB)\n",
+  Serial.printf(" Model size (flash)             | %u bytes (%.2f KB)\n", g_model_3ch_16x8_len, g_model_3ch_16x8_len / 1024.0);
+  Serial.printf(" Tensor arena location          | %s\n", arena_location);
+  Serial.printf(" Tensor arena used              | %.2f KB (of %.2f KB allocated)\n",
                 interpreter->arena_used_bytes() / 1024.0, tensor_arena_size / 1024.0);
   Serial.println("-------------------------------------------------------");
-  Serial.printf(" Latensi Invoke (Mean +- Std)   | %.2f +- %.2f ms\n", im, isd);
-  Serial.printf(" Latensi Invoke (Median)        | %.2f ms\n", imed);
-  Serial.printf(" Latensi Invoke (Min - Max)     | %.2f - %.2f ms\n", imn, imx);
+  Serial.printf(" Invoke latency (Mean +- Std)   | %.2f +- %.2f ms\n", im, isd);
+  Serial.printf(" Invoke latency (Median)        | %.2f ms\n", imed);
+  Serial.printf(" Invoke latency (Min - Max)     | %.2f - %.2f ms\n", imn, imx);
   if (g_has_ina219) {
-    Serial.printf(" Daya Idle                      | %.2f mW\n", idle_mW);
-    Serial.printf(" Daya Aktif (saat Invoke)       | %.2f mW\n", active_mW);
-    Serial.printf(" Energi per Inferensi           | %.2f mJ\n", active_mW * im / 1000.0);
-    Serial.printf(" Energi Bersih di atas Idle     | %.2f mJ\n", (active_mW - idle_mW) * im / 1000.0);
+    Serial.printf(" Idle power                     | %.2f mW\n", idle_mW);
+    Serial.printf(" Active power (during Invoke)   | %.2f mW\n", active_mW);
+    Serial.printf(" Energy per inference           | %.2f mJ\n", active_mW * im / 1000.0);
+    Serial.printf(" Net energy above idle          | %.2f mJ\n", (active_mW - idle_mW) * im / 1000.0);
   } else {
-    Serial.printf(" Daya & Energi                  | [INA219 tidak tersambung]\n");
+    Serial.printf(" Power and energy               | [INA219 not connected]\n");
   }
   Serial.println("-------------------------------------------------------");
-  Serial.printf(" VALIDASI PORT vs TFLITE PYTHON (N = %d jendela):\n", HW_3CH_N);
-  Serial.printf("   Selisih Skor Maksimum        | %.6f\n", max_abs_diff);
-  Serial.printf("   Kesesuaian Keputusan         | %d / %d (%.1f%%)\n",
+  Serial.printf(" PORT VALIDATION vs TFLITE PYTHON (N = %d windows):\n", HW_3CH_N);
+  Serial.printf("   Maximum score difference     | %.6f\n", max_abs_diff);
+  Serial.printf("   Decision agreement           | %d / %d (%.1f%%)\n",
                 MEASURE_REPS - mismatched_decisions, MEASURE_REPS,
                 100.0f * (MEASURE_REPS - mismatched_decisions) / (float)MEASURE_REPS);
   float prec = (tp + fp > 0) ? (float)tp / (tp + fp) : 0;
   float rec = (tp + fn > 0) ? (float)tp / (tp + fn) : 0;
   float f1 = (prec + rec > 0) ? 2 * prec * rec / (prec + rec) : 0;
-  Serial.printf(" AKURASI DETEKSI (%d jendela STEAD, ambang %.4f):\n", HW_3CH_N, HW_3CH_THRESHOLD);
+  Serial.printf(" DETECTION ACCURACY (%d STEAD windows, threshold %.4f):\n", HW_3CH_N, HW_3CH_THRESHOLD);
   Serial.printf("   TP: %u | TN: %u | FP: %u | FN: %u\n", tp, tn, fp, fn);
   Serial.printf("   Precision: %.4f | Recall: %.4f | F1-Score: %.4f\n", prec, rec, f1);
   Serial.println("=======================================================");
-  Serial.println("[INFO] Benchmark selesai. Sistem siap.");
+  Serial.println("[INFO] Benchmark done. System ready.");
   vTaskDelete(NULL);
 }
 
@@ -242,27 +242,27 @@ void setup() {
   while (!Serial && millis() - t < 3000) delay(10);
 
   Serial.println("\n\n=======================================================");
-  Serial.println("   BENCHMARK PHASENET 3-KANAL 16x8 PADA ESP32-S3");
+  Serial.println("   BENCHMARK PHASENET 3-CHANNEL 16x8 ON ESP32-S3");
   Serial.println("=======================================================");
 
-  // Cek sensor arus/tegangan INA219 (opsional)
+  // Check for the INA219 current/voltage sensor (optional)
   Wire.begin(17, 18);
   Wire.setClock(400000);
   if (ina219.begin()) {
     g_has_ina219 = true;
-    Serial.println("[INFO] Sensor daya terdeteksi di I2C (17/18). Telemetri daya AKTIF.");
+    Serial.println("[INFO] Power sensor detected on I2C (17/18). Power telemetry ON.");
   } else {
     g_has_ina219 = false;
-    Serial.println("[INFO] INA219 tidak terdeteksi. Melanjutkan benchmark latensi murni.");
+    Serial.println("[INFO] INA219 not detected. Continuing with the latency-only benchmark.");
   }
 
   // Model schema check
   tflite_model = tflite::GetModel(g_model_3ch_16x8);
   if (tflite_model->version() != TFLITE_SCHEMA_VERSION) {
-    Serial.println("[ERROR] Versi skema TFLite model tidak cocok!");
+    Serial.println("[ERROR] TFLite model schema version mismatch!");
     while (1) delay(100);
   }
-  Serial.println("[INFO] Skema TFLite valid.");
+  Serial.println("[INFO] TFLite schema is valid.");
 
   // Full Op Resolver for the depthwise separable PhaseNet 16x8
   static tflite::MicroMutableOpResolver<14> resolver;
@@ -284,11 +284,11 @@ void setup() {
   resolver.AddRelu();
   resolver.AddStridedSlice();
 
-  // Periksa memori Internal SRAM vs SPIRAM (PSRAM)
+  // Check internal SRAM and SPIRAM (PSRAM) memory
   size_t free_internal = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   size_t free_spiram = heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-  Serial.printf("[MEM] Blok terbesar Internal SRAM : %u byte (%.2f KB)\n", free_internal, free_internal / 1024.0);
-  Serial.printf("[MEM] Blok terbesar SPIRAM (PSRAM): %u byte (%.2f KB)\n", free_spiram, free_spiram / 1024.0);
+  Serial.printf("[MEM] Largest internal SRAM block : %u bytes (%.2f KB)\n", free_internal, free_internal / 1024.0);
+  Serial.printf("[MEM] Largest SPIRAM (PSRAM) block: %u bytes (%.2f KB)\n", free_spiram, free_spiram / 1024.0);
 
   // Allocation strategy: if SPIRAM is enabled (> 500 KB), allocate a 1 MB arena from PSRAM
   // Otherwise, try to allocate as much as possible from internal SRAM
@@ -298,35 +298,35 @@ void setup() {
   constexpr bool kForceInternal = false;
 #endif
   if (free_spiram > 500 * 1024 && !kForceInternal) {
-    tensor_arena_size = 4 * 1024 * 1024; // 4 MB di PSRAM (float)
+    tensor_arena_size = 4 * 1024 * 1024; // 4 MB in PSRAM (float)
     tensor_arena = (uint8_t*)heap_caps_aligned_alloc(16, tensor_arena_size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     arena_location = "SPIRAM (PSRAM 8MB, Octal-SPI @ 80MHz)";
-    Serial.println("[MEM] Mengalokasikan 4096 KB Tensor Arena di SPIRAM (PSRAM).");
+    Serial.println("[MEM] Allocating a 4096 KB tensor arena in SPIRAM (PSRAM).");
   } else {
     constexpr size_t kHeapReserve = 32 * 1024;
     tensor_arena_size = (free_internal > kHeapReserve) ? (free_internal - kHeapReserve) & ~(size_t)15 : 0;
     tensor_arena = (uint8_t*)heap_caps_aligned_alloc(16, tensor_arena_size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
     arena_location = "Internal SRAM";
-    Serial.printf("[MEM] Mengalokasikan %.2f KB Tensor Arena di Internal SRAM.\n", tensor_arena_size / 1024.0);
+    Serial.printf("[MEM] Allocating a %.2f KB tensor arena in internal SRAM.\n", tensor_arena_size / 1024.0);
   }
 
   if (tensor_arena == nullptr) {
-    Serial.println("[ERROR] Gagal alokasi tensor arena!");
+    Serial.println("[ERROR] Tensor arena allocation failed!");
     while (1) delay(100);
   }
 
   static tflite::MicroInterpreter static_interpreter(tflite_model, resolver, tensor_arena, tensor_arena_size);
   interpreter = &static_interpreter;
 
-  Serial.println("[INFO] Memanggil interpreter->AllocateTensors()...");
+  Serial.println("[INFO] Calling interpreter->AllocateTensors()...");
   TfLiteStatus alloc_status = interpreter->AllocateTensors();
   if (alloc_status != kTfLiteOk) {
-    Serial.println("[ERROR] AllocateTensors() GAGAL! Memori tensor arena tidak mencukupi.");
+    Serial.println("[ERROR] AllocateTensors() FAILED! Not enough tensor arena memory.");
     while (1) delay(100);
   }
 
   size_t used = interpreter->arena_used_bytes();
-  Serial.printf("[MEM] AllocateTensors() SUKSES! Tensor arena terpakai: %u byte (%.2f KB)\n",
+  Serial.printf("[MEM] AllocateTensors() OK. Tensor arena in use: %u bytes (%.2f KB)\n",
                 used, used / 1024.0);
 
   model_input = interpreter->input(0);
@@ -339,7 +339,7 @@ void setup() {
                 model_output->dims->data[0], model_output->dims->data[1], model_output->dims->data[2],
                 model_output->type, model_output->params.scale, model_output->params.zero_point);
 
-  // Buat FreeRTOS Task
+  // Create the FreeRTOS task
   if (g_has_ina219) {
     xTaskCreatePinnedToCore(powerSamplerTask, "PowerSampler", 4096, NULL, 2, NULL, 0);
   }

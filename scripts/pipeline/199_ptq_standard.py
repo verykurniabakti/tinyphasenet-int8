@@ -16,7 +16,7 @@ import config as C
 import data as D
 import data3ch as D3
 
-ev = importlib.import_module('04_evaluate'); q161 = importlib.import_module('161_w4a8_perkanal_3seed'); q159 = importlib.import_module('159_spektrum_kuantisasi_3seed')
+ev = importlib.import_module('04_evaluate'); q161 = importlib.import_module('161_w4a8_perchannel_3seed'); q159 = importlib.import_module('159_quantization_spectrum_3seed')
 FAMS = [a for a in sys.argv[1:] if a in ('1ch', '3ch')] or ['1ch', '3ch']
 LIMIT = int(sys.argv[sys.argv.index('--limit') + 1]) if '--limit' in sys.argv else None
 SEEDS = [42, 43, 44]; N_CALIB = 300; SET_NAMES = ['stead_val', 'stead_test', 'instance_test', 'ethz_test', 'txed_test']; FMTS = ['q16x8', 'int8', 'w4a8', 'w4a16']
@@ -35,7 +35,7 @@ SWAP0 = swap_used_mb()
 
 
 def swap_guard(where):
-    if swap_used_mb() - SWAP0 > SWAP_NAIK_MAX_MB: print(f'[PENJAGA] swap naik {swap_used_mb() - SWAP0:.0f} MB since the start at {where}; stopping (the cache of finished chunks is kept)', flush=True); sys.exit(2)
+    if swap_used_mb() - SWAP0 > SWAP_NAIK_MAX_MB: print(f'[GUARD] swap naik {swap_used_mb() - SWAP0:.0f} MB since the start at {where}; stopping (the cache of finished chunks is kept)', flush=True); sys.exit(2)
 
 
 class Lazy:
@@ -107,7 +107,7 @@ for fam in FAMS:
     train = stead[stead.split == 'train'].sample(n=N_CALIB, random_state=C.SEED)
     paths, info = {}, {}
     for sd in SEEDS:
-        paths[sd], info[sd] = build(fam, sd, K, train, sz, norm); print(fam, 'seed', sd, 'dikonversi', {f: (v['bytes'], v['arena_lb']) for f, v in info[sd].items()}, flush=True)
+        paths[sd], info[sd] = build(fam, sd, K, train, sz, norm); print(fam, 'seed', sd, 'converted', {f: (v['bytes'], v['arena_lb']) for f, v in info[sd].items()}, flush=True)
     metas, labels, curves = {}, {}, {}
     for n in SET_NAMES:   # one set at a time (saves memory for three channels)
         meta, z = SETS[n]
@@ -129,7 +129,7 @@ for fam in FAMS:
         for sd, fmt, cf in todo:
             pm, pp, sp = (np.concatenate(v) for v in acc[(sd, fmt)]); curves[(sd, fmt, n)] = (pm, pp, sp)
             if LIMIT is None: np.savez(cf, pm=pm, pp=pp, sp=sp)
-        del its, acc; gc.collect(); print(f'{fam} {n[:8]:8s} selesai ({time.time() - t0:.0f}s)', flush=True)
+        del its, acc; gc.collect(); print(f'{fam} {n[:8]:8s} done ({time.time() - t0:.0f}s)', flush=True)
     R = res.setdefault(fam, {})
     for sd in SEEDS:
         for fmt in FMTS:

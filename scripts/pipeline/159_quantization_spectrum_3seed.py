@@ -126,7 +126,7 @@ def run_family(name, cfg, res):
         meta, z = SETS[n]; X, y = win(meta, z); labels[n] = y
         for sd in SEEDS:
             for t in ('int8', 'w4a8'): scores[sd][t][n] = ev.scores_tflite(paths[sd][t], X)
-        del X; gc.collect(); print(name, 'set', n, 'dinilai', flush=True)
+        del X; gc.collect(); print(name, 'set', n, 'scored', flush=True)
     for sd in SEEDS:
         r = R[str(sd)]
         for t in ('int8', 'w4a8'):

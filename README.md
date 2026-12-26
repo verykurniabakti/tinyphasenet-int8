@@ -21,11 +21,13 @@ and checks that the output has shape (1, 3072, 3), is finite, sums to about one 
 
 | Folder | Content |
 |---|---|
-| `models/` | trained models, seeds 42, 43 and 44: Keras Float32 (`ablation_final/`, `svariants/`) and TensorFlow Lite 16x8 and INT8 (`final_16x8*/`, `quant_spectrum/`, `quant_standard/`) |
+| `models/` | trained models, seeds 42, 43 and 44: Keras Float32 (`ablation_final/`, `svariants/`) and TensorFlow Lite 16x8 and INT8 (`final_16x8*/`, `quant_spectrum/`, `quant_standard/`); the XiaoNet re-implementation (`xiaonet/`, seed 42) |
 | `firmware/` | ESP32-S3 firmware (PlatformIO, ESP-IDF 4.4.7, esp-tflite-micro 1.3.4, ESP-NN 1.2.9) with the replacement transposed-convolution kernel (`src/transpose_conv_act_fix.cc`), the operator profiler, the kernel equivalence test on a computer (`host_kernel_test/`) and the raw device logs (`results_hw/`) |
 | `scripts/core/` | modules imported by every script (`config.py`, `data.py`, `data3ch.py`, `model.py`, `phasenet_keras.py`) |
 | `scripts/pipeline/` | training, post-training quantization, evaluation, arrival-time picking and firmware input generation |
-| `scripts/analysis/` | `summarize_device_logs.py` (device summaries from the raw logs), `202_mac_flops.py` (MACs and FLOPs) |
+| `scripts/analysis/` | `summarize_device_logs.py` (device summaries from the raw logs), `202_mac_flops.py` (MACs and FLOPs), `264_`, `266_`, `274_`, `275_` (summaries of the 8/8 remedies, the energy above idle, the XiaoNet comparison and the kernel ladder) |
+| `scripts/xiaonet/` | training, evaluation, INT8 quantization and firmware inputs of the XiaoNet re-implementation |
+| `quantization_study/` | remedies for the 8/8 loss: configurations, scripts and result files |
 | `scripts/simulation/` | latency and energy simulation for five microcontrollers (`208_`, `209_`, `211_`, `212_`, `195_`) and the sources used by the Renode and static-count steps |
 | `results/` | result files (JSON) of the scripts and of the device sessions |
 | `supplement/` | `per_seed_results.csv`: device measurements for each seed, with mean and sample standard deviation |
@@ -54,8 +56,8 @@ On 4 Dec 2026 item 1, the scripts `208_`, `209_` and `195_` of item 2, and item 
 
 1. Install PlatformIO and a toolchain for ESP-IDF 4.4.7 (ESP32-S3).
 2. Regenerate the window and model headers with the `scripts/pipeline/` scripts `10_make_hw_eval_inputs.py`, `88_`, `163_`, `165_`, `170_`, `191_` and `230_make_fw_*` (they need STEAD; the headers contain STEAD windows and are therefore not shipped).
-3. `pio run -e <env> -t upload` for an environment of `firmware/platformio.ini` (`int8`, `16x8`, `3ch_*`, `fp32_*`, `prof_*` for the operator profile, `*_hash*` for the kernel equivalence test, `*_sram` for the arena location).
-4. Read the serial output with `firmware/read_serial.py`; `firmware/standard_measurement_scripts/` holds the measurement scripts for the standard-convolution models. The board is an ESP32-S3-DevKitC-1 with 8 MB octal PSRAM and an INA219 current sensor on the board supply. The logs in `firmware/results_hw/` are the sessions of the manuscript; the firmware prints its report in Indonesian, and `summarize_device_logs.py` matches those labels.
+3. `pio run -e <env> -t upload` for an environment of `firmware/platformio.ini` (`int8`, `16x8`, `3ch_*`, `fp32_*`, `16x8_psram`, `xiaonet_*`, `prof_*` for the operator profile, `*_hash*` for the kernel equivalence test, `*_sram` for the arena location).
+4. Read the serial output with `firmware/read_serial.py`; `firmware/standard_measurement_scripts/` holds the measurement scripts for the standard-convolution models. The board is an ESP32-S3-DevKitC-1 with 8 MB octal PSRAM and an INA219 current sensor on the board supply. The logs in `firmware/results_hw/` are the sessions of the manuscript. The firmware prints its report in English; the shipped logs were recorded with an earlier build that printed it in Indonesian, and the summary scripts read both.
 5. The kernel equivalence test runs on a computer: `sh firmware/host_kernel_test/run.sh`.
 
 ## Material added in 1.1.0
@@ -69,7 +71,7 @@ python3 scripts/analysis/274_table_xiaonet.py
 python3 scripts/analysis/275_figure_kernel_ladder.py
 ```
 
-- **Kernel versions.** `sh firmware/host_kernel_test/run_variants.sh` on a computer. On the board, set `PLATFORMIO_BUILD_FLAGS` as listed in `firmware/results_hw/sesi_25des_ina226/README.txt`.
+- **Kernel versions.** `sh firmware/host_kernel_test/run_variants.sh` on a computer. On the board, set `PLATFORMIO_BUILD_FLAGS` as listed in `firmware/results_hw/session_25dec_ina226/README.txt`.
 - **XiaoNet** (Xiao et al., PNAS Nexus 2026), retrained here; the layer layout follows the public script of Zenodo record 10.5281/zenodo.22097958 (CC BY 4.0), and no weights of the authors are used. Scripts `scripts/xiaonet/269_` to `273_`, run with `PYTHONPATH=scripts/core:scripts/pipeline`; they need the prepared datasets.
 - **Remedies for the 8/8 loss.** `quantization_study/scripts/qat/` (percentile calibration `22_`, activation equalization `08_`, quantization-aware training `04_`, cross-dataset runs `26_`, channel ratios `09_`). The scripts need the prepared datasets; their result files are in `quantization_study/results/qat/`.
 
@@ -88,7 +90,7 @@ No seismic waveform is redistributed. They come from public datasets that must b
 
 ## Known limitations
 
-- **Language of the device logs.** The ESP32-S3 firmware prints its report in Indonesian and the shipped raw logs (`firmware/results_hw/`, file names beginning with `sesi_`, meaning session) were recorded with it. `scripts/analysis/summarize_device_logs.py` matches those labels; a glossary is in `docs/USAGE.md`. All Python code, comments and result files are in English.
+- **Language of the device logs.** The shipped raw logs (`firmware/results_hw/`) were recorded with an earlier firmware build that printed its report in Indonesian. They are kept as recorded; a glossary is in `docs/USAGE.md`. The code, comments, file names, result files and documentation are in English.
 
 - `hw_eval_3ch_100.h` (the 100 three-channel STEAD windows) has no generating script in the authors' working repository, so the environments `3ch_16x8` and `3ch_int8` cannot be rebuilt from scratch from this repository; the device logs of those configurations are included.
 - The firmware model headers are generated from the models in `models/` by the `make_fw` scripts and are not included.

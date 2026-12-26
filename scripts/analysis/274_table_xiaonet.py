@@ -7,7 +7,7 @@ Reads, without running anything on the board or the models:
       results/final/quant16x8_pndw_per_seed.json        three-channel separable model (pndw), Float32 (seed 42)
       results/final/quantization_spectrum_3seed.json      three-channel separable model, 8/8 (seed 42)
   - the serial logs of the board sessions (INA226 sensor, 100 STEAD windows, seed 42):
-      firmware/results_hw/session_26des_xiaonet/<name>.log
+      firmware/results_hw/session_26dec_xiaonet/<name>.log
 
 Usage: python3 -I 274_table_xiaonet.py [folder of the serial logs]
 
@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[2]   # repository root
 OUT = HERE / '_out' / 'tables'
 OUT.mkdir(parents=True, exist_ok=True)
-HW = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / 'firmware' / 'results_hw' / 'session_26des_xiaonet'
+HW = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / 'firmware' / 'results_hw' / 'session_26dec_xiaonet'
 SETS = ('stead_test', 'instance_test', 'ethz_test', 'txed_test')
 
 
@@ -60,12 +60,12 @@ def parse(name):
         mhz=g(r'CPU Frequency\s*\|\s*(\d+) MHz', int),
         file_b=g(r'Ukuran Bobot Model \(Flash\)\s*\|\s*(\d+) byte', int),
         place='SRAM' if 'Internal SRAM' in re.search(r'Lokasi Tensor Arena\s*\|\s*(.*)', t).group(1) else 'PSRAM',
-        arena=g(r'Tensor Arena Digunakan\s*\|\s*([\d.]+) KB'),
-        lat=g(r'Latensi Invoke \(Mean \+- Std\)\s*\|\s*([\d.]+) \+-'),
-        sd=g(r'Latensi Invoke \(Mean \+- Std\)\s*\|\s*[\d.]+ \+- ([\d.]+) ms'),
-        idle=g(r'Daya Idle\s*\|\s*([\d.]+) mW'),
-        net=g(r'Energi Bersih di atas Idle\s*\|\s*([\d.]+) mJ'),
-        agree=g(r'Kesesuaian Keputusan\s*\|\s*(\d+) /', int),
+        arena=g(r'(?:Tensor Arena Digunakan|Tensor arena used)\s*\|\s*([\d.]+) KB'),
+        lat=g(r'(?:Latensi Invoke|Invoke latency) \(Mean \+- Std\)\s*\|\s*([\d.]+) \+-'),
+        sd=g(r'(?:Latensi Invoke|Invoke latency) \(Mean \+- Std\)\s*\|\s*[\d.]+ \+- ([\d.]+) ms'),
+        idle=g(r'(?:Daya Idle|Idle power)\s*\|\s*([\d.]+) mW'),
+        net=g(r'(?:Energi Bersih di atas Idle|Net energy above idle)\s*\|\s*([\d.]+) mJ'),
+        agree=g(r'(?:Kesesuaian Keputusan|Decision agreement)\s*\|\s*(\d+) /', int),
         f1=g(r'F1-Score: ([\d.]+)'),
     )
 

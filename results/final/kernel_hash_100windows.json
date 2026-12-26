@@ -36,7 +36,7 @@
   "arena_kb": 203.2,
   "lat_ms": 168.76,
   "energy_mj": 76.27,
-  "decisions": "Kesesuaian Keputusan         | 100 / 100",
+  "decisions": "Decision agreement           | 100 / 100",
   "f1": 0.9495
  },
  "sram_3ch_fp32": {
@@ -48,13 +48,13 @@
   "location": "Internal SRAM",
   "lat_ms": 2400.05,
   "energy_mj": 1054.98,
-  "decisions": "Kesesuaian Keputusan         | 100 / 100"
+  "decisions": "Decision agreement           | 100 / 100"
  },
  "sram_3ch_int8": {
   "location": "Internal SRAM",
   "lat_ms": 416.62,
   "energy_mj": 183.65,
-  "decisions": "Kesesuaian Keputusan         | 97 / 100"
+  "decisions": "Decision agreement           | 97 / 100"
  },
  "psram_1ch_seed42": {
   "latency_ms": 193.62,

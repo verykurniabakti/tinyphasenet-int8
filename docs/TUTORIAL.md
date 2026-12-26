@@ -98,5 +98,5 @@ You need an ESP32-S3-DevKitC-1 (8 MB PSRAM), an INA219 current sensor in series 
 
 1. Generate the headers with the scripts of section 6 of USAGE.md into `firmware/include/` (they contain STEAD windows and are not shipped).
 2. `cd firmware && pio run -e int8 -t upload` (other environments in `platformio.ini`: `16x8`, `3ch_*`, `fp32_*`, `prof_*`, `*_hash*`, `*_sram`).
-3. `python3 firmware/read_serial.py <port> 300 > session.log` records the report. The report labels are in Indonesian (see USAGE.md); `summarize_device_logs.py` reads them.
+3. `python3 firmware/read_serial.py <port> 300 > session.log` records the report. The report is printed in English; `summarize_device_logs.py` reads it, and also the Indonesian labels of the shipped logs (see USAGE.md).
 4. To check the replacement kernel against the reference kernel without a board: `sh firmware/host_kernel_test/run.sh` (expected: all cases identical, see `RESULTS.txt`).

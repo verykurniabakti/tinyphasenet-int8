@@ -4,11 +4,11 @@ D.random_start, 3-channel z-score, no prefilter), standard TFLite converter (Opt
 INT8 evaluation: filtered windows, window score = maximum of channel P, maximum-F1 threshold on STEAD validation, sets and quality control as in step 270.
 
 Usage (one process per mode, to keep memory under control; from the repository root, PYTHONPATH=scripts/core:scripts/pipeline).
-The mode names are Indonesian words: konversi = convert, ringkas = shorten tensor names, skor = score, hitung = compute the metrics.
-  271_quantize_xiaonet_int8.py konversi <model.keras> <tag>   -> models/xiaonet/xiaonet_int8_<tag>.tflite + float + sanity check
-  271_quantize_xiaonet_int8.py ringkas <tag>                  -> replace very long tensor names by short ones (*_ringkas.tflite) and check that outputs are identical
-  271_quantize_xiaonet_int8.py skor <set> <tag>               -> results/xiaonet/skor_int8_<tag>_<set>.npz
-  271_quantize_xiaonet_int8.py hitung <tag>                   -> results/xiaonet/quant_int8_<tag>.json
+Modes: convert, shorten (tensor names), score, metrics.
+  271_quantize_xiaonet_int8.py convert <model.keras> <tag>   -> models/xiaonet/xiaonet_int8_<tag>.tflite + float + sanity check
+  271_quantize_xiaonet_int8.py shorten <tag>                  -> replace very long tensor names by short ones (*_short.tflite) and check that outputs are identical
+  271_quantize_xiaonet_int8.py score <set> <tag>               -> results/xiaonet/score_int8_<tag>_<set>.npz
+  271_quantize_xiaonet_int8.py metrics <tag>                   -> results/xiaonet/quant_int8_<tag>.json
 Memory guard: stops if the process footprint exceeds 4096 MB.
 """
 import os, sys, gc, re, json, subprocess, importlib
@@ -98,7 +98,7 @@ def load_sets():
     return stead, sz, S
 
 
-if mode == 'konversi':
+if mode == 'convert':
     path, tag = sys.argv[2], sys.argv[3]
     model = tf.keras.models.load_model(path, compile=False, custom_objects={'hard_swish': hard_swish})
     stead, sz = D3.load_stead3()
@@ -129,16 +129,16 @@ if mode == 'konversi':
     info['sanity_200_windows'] = dict(max_diff_keras_vs_float=float(np.abs(sk - sf).max()), max_diff_float_vs_int8=float(np.abs(sf - s8).max()),
                                        mean_diff_float_vs_int8=float(np.abs(sf - s8).mean()), correlation_float_vs_int8=float(np.corrcoef(sf, s8)[0, 1]),
                                        score_int8_min=float(s8.min()), score_int8_max=float(s8.max()), score_float_min=float(sf.min()), score_float_max=float(sf.max()))
-    json.dump(info, open(os.path.join(OUT, f'konversi_int8_{tag}.json'), 'w'), indent=1)
+    json.dump(info, open(os.path.join(OUT, f'convert_int8_{tag}.json'), 'w'), indent=1)
     print(json.dumps(info, indent=1), flush=True)
 
-elif mode == 'ringkas':
+elif mode == 'shorten':
     import flatbuffers
     from tensorflow.lite.python import schema_py_generated as SCH
     tag = sys.argv[2]
     info = {}
     for kind in ('int8', 'float'):
-        src = os.path.join(MD, f'xiaonet_{kind}_{tag}.tflite'); dst = os.path.join(MD, f'xiaonet_{kind}_{tag}_ringkas.tflite')
+        src = os.path.join(MD, f'xiaonet_{kind}_{tag}.tflite'); dst = os.path.join(MD, f'xiaonet_{kind}_{tag}_short.tflite')
         raw = open(src, 'rb').read()
         mo = SCH.ModelT.InitFromObj(SCH.Model.GetRootAsModel(raw, 0))
         for sg in mo.subgraphs:
@@ -159,9 +159,9 @@ elif mode == 'ringkas':
             same &= bool(np.array_equal(ia.get_tensor(oa['index']), ib.get_tensor(ob['index'])))
         info[kind] = dict(bytes_before=len(raw), bytes_after=len(out), outputs_identical_20_inputs=same)
         print(kind, info[kind], flush=True)
-    json.dump(info, open(os.path.join(OUT, f'ringkas_{tag}.json'), 'w'), indent=1)
+    json.dump(info, open(os.path.join(OUT, f'shorten_{tag}.json'), 'w'), indent=1)
 
-elif mode == 'skor':
+elif mode == 'score':
     n, tag = sys.argv[2], sys.argv[3]
     p8 = os.path.join(MD, f'xiaonet_int8_{tag}.tflite')
     stead, sz, S = load_sets()
@@ -169,14 +169,14 @@ elif mode == 'skor':
     X, y = D3.eval_windows3(S[n][0], S[n][1], prefilter_input=True)
     guard('windows ' + n)
     s = scores_ref(p8, X)
-    np.savez(os.path.join(OUT, f'skor_int8_{tag}_{n}.npz'), skor=s, label=y)
+    np.savez(os.path.join(OUT, f'score_int8_{tag}_{n}.npz'), score=s, label=y)
     print(n, 'done', len(s), flush=True)
 
-elif mode == 'hitung':
+elif mode == 'metrics':
     tag = sys.argv[2]
-    Z = {n: np.load(os.path.join(OUT, f'skor_int8_{tag}_{n}.npz')) for n in SET_NAMES}
-    thr = ev.pick_threshold(Z['stead_val']['label'], Z['stead_val']['skor']); res = dict(thr=float(thr), quality={})
+    Z = {n: np.load(os.path.join(OUT, f'score_int8_{tag}_{n}.npz')) for n in SET_NAMES}
+    thr = ev.pick_threshold(Z['stead_val']['label'], Z['stead_val']['score']); res = dict(thr=float(thr), quality={})
     for n in SET_NAMES[1:]:
-        mt = ev.metrics(Z[n]['label'], (Z[n]['skor'] >= thr).astype(int)); res['quality'][n] = {k: float(mt[k]) for k in ('recall', 'f1', 'fpr', 'precision')}
+        mt = ev.metrics(Z[n]['label'], (Z[n]['score'] >= thr).astype(int)); res['quality'][n] = {k: float(mt[k]) for k in ('recall', 'f1', 'fpr', 'precision')}
     json.dump(res, open(os.path.join(OUT, f'quant_int8_{tag}.json'), 'w'), indent=1)
     print(json.dumps(res, indent=1), flush=True)

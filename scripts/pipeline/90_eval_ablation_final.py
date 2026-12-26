@@ -30,7 +30,7 @@ SET_NAMES = ['stead_val', 'stead_test', 'instance_test', 'ethz_test', 'txed_test
 def swap_guard(where):
     used = float(subprocess.check_output(['sysctl', '-n', 'vm.swapusage']).decode().split('used =')[1].split('M')[0])
     if used > SWAP_MAX_MB:
-        print(f'[PENJAGA] swap {used:.0f} MB > {SWAP_MAX_MB} MB di {where}; berhenti', flush=True)
+        print(f'[GUARD] swap {used:.0f} MB > {SWAP_MAX_MB} MB at {where}; stopping', flush=True)
         sys.exit(2)
 
 

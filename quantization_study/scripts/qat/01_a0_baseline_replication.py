@@ -5,7 +5,7 @@ What it does
     picks the F1-maximizing threshold on STEAD validation for each model and format (the protocol of the companion
     earlier study), and compares the threshold and the test F1 with the stored values:
       Float32 and 16x8 : results/final/quant16x8_per_seed.json   (thr_fp32, thr_16x8, stead_test.*.f1)
-      full INT8        : results/final/spektrum_kuantisasi_3seed.json (1ch.<seed>.int8.thr, .kualitas.stead_test.f1)
+      full INT8        : results/final/quantization_spectrum_3seed.json (1ch.<seed>.int8.thr, .quality.stead_test.f1)
     Pass criterion (fixed before running): |test F1 difference| <= 0.0005 (0.05 points) for every seed and format.
     If it fails, find the cause before moving on to step A1.
 
@@ -66,10 +66,10 @@ def load_sets(n):
 def stored_reference(sd):
     """Threshold and test F1 stored by the earlier runs."""
     q = json.load(open(os.path.join(FINAL, 'quant16x8_per_seed.json')))[str(sd)]
-    s = json.load(open(os.path.join(FINAL, 'spektrum_kuantisasi_3seed.json')))['1ch'][str(sd)]['int8']
+    s = json.load(open(os.path.join(FINAL, 'quantization_spectrum_3seed.json')))['1ch'][str(sd)]['int8']
     return {'fp32': dict(thr=q['thr_fp32'], f1=q['stead_test']['fp32']['f1']),
             '16x8': dict(thr=q['thr_16x8'], f1=q['stead_test']['q16x8']['f1']),
-            'int8': dict(thr=s['thr'], f1=s['kualitas']['stead_test']['f1'])}
+            'int8': dict(thr=s['thr'], f1=s['quality']['stead_test']['f1'])}
 
 
 def main():

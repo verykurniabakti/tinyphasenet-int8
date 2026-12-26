@@ -4,7 +4,7 @@ SAME 100 STEAD test windows as the measurements of our models (10_make_hw_eval_i
 Writes to the include directory of a COPY of the firmware project (argument), under NEW FILE AND SYMBOL NAMES so that the headers of our models are not overwritten:
   xiaonet_int8_model.h, hw_eval_xiaonet_int8.h   (int8 inputs with the input scale and zero point of the model)
   xiaonet_fp32_model.h, hw_eval_xiaonet_fp32.h   (int16 inputs with a global scale; the firmware converts them to float; Python scores are computed on the same dequantized inputs)
-Models: models/xiaonet/xiaonet_{int8,float}_<tag>_ringkas.tflite. Thresholds: INT8 from results/xiaonet/quant_int8_<tag>.json, Float32 from results/xiaonet/eval_xiaonet.json.
+Models: models/xiaonet/xiaonet_{int8,float}_<tag>_short.tflite. Thresholds: INT8 from results/xiaonet/quant_int8_<tag>.json, Float32 from results/xiaonet/eval_xiaonet.json.
 Usage (from the repository root, PYTHONPATH=scripts/core:scripts/pipeline): python3 scripts/xiaonet/272_make_fw_xiaonet.py <include directory of the copy> [tag; default seed42]
 """
 import os, sys, json, importlib
@@ -50,7 +50,7 @@ def stats(py, t):
 
 
 # ---- INT8 ----
-p8 = os.path.join(MD, f'xiaonet_int8_{TAG}_ringkas.tflite'); thr8 = json.load(open(os.path.join(RD, f'quant_int8_{TAG}.json')))['thr']
+p8 = os.path.join(MD, f'xiaonet_int8_{TAG}_short.tflite'); thr8 = json.load(open(os.path.join(RD, f'quant_int8_{TAG}.json')))['thr']
 NODEL = tf.lite.experimental.OpResolverType.BUILTIN_WITHOUT_DEFAULT_DELEGATES   # the default delegate gives wrong results for XiaoNet
 it = tf.lite.Interpreter(model_path=p8, experimental_op_resolver_type=NODEL); it.allocate_tensors(); inp = it.get_input_details()[0]; (si, zi) = inp['quantization']; assert inp['dtype'] == np.int8
 q = np.clip(np.round(X / si) + zi, -128, 127).astype(np.int8); py8 = scores(it, X)
@@ -65,7 +65,7 @@ with open(os.path.join(dest, 'hw_eval_xiaonet_int8.h'), 'w') as f:
 info['INT8'] = dict(bytes=n8, input_quant=[float(si), int(zi)], **stats(py8, thr8)); print('INT8', info['INT8'], flush=True)
 
 # ---- Float32 ----
-pf = os.path.join(MD, f'xiaonet_float_{TAG}_ringkas.tflite'); thrf = json.load(open(os.path.join(RD, 'eval_xiaonet.json')))[0]['threshold']
+pf = os.path.join(MD, f'xiaonet_float_{TAG}_short.tflite'); thrf = json.load(open(os.path.join(RD, 'eval_xiaonet.json')))[0]['threshold']
 scale = float(np.abs(X).max() / 32767.0); qd = np.clip(np.round(X / scale), -32768, 32767).astype(np.int16); Xd = (qd.astype(np.float32) * np.float32(scale)).astype(np.float32)
 itf = tf.lite.Interpreter(model_path=pf, experimental_op_resolver_type=NODEL); itf.allocate_tensors(); pyf = scores(itf, Xd)
 nf = write_model(pf, 'xiaonet_fp32_model.h', 'g_model_xiaonet')

@@ -1,5 +1,5 @@
-# Arduino-as-ESP-IDF-component mensyaratkan tick rate FreeRTOS 1000 Hz
-# (default template ESP-IDF sebelumnya 100 Hz).
+# Arduino as an ESP-IDF component requires a FreeRTOS tick rate of 1000 Hz
+# (the ESP-IDF default template uses 100 Hz).
 CONFIG_FREERTOS_HZ=1000
 
 # IMPORTANT: the board manifest of PlatformIO "esp32-s3-devkitc-1" states f_cpu
@@ -12,7 +12,7 @@ CONFIG_FREERTOS_HZ=1000
 CONFIG_ESP32S3_DEFAULT_CPU_FREQ_240=y
 CONFIG_ESP32S3_DEFAULT_CPU_FREQ_MHZ=240
 
-# Board ESP32-S3-DevKitC-1 (N8) punya flash 8 MB; default template ESP-IDF
+# The ESP32-S3-DevKitC-1 (N8) board has 8 MB of flash; the ESP-IDF default template
 # assumes 2 MB, causing a flash-size mismatch at build time.
 CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
 CONFIG_ESPTOOLPY_FLASHSIZE="8MB"

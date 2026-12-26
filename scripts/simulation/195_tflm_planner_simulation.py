@@ -6,7 +6,7 @@ Algorithm imitated (esp-tflite-micro, tensorflow/lite/micro/memory_planner/greed
 size rounded to 16 bytes; lifetime [created, last used] in operator indices (model input from 0; an operator output at that operator; last used at the consuming operator; the model output until the end),
 overlap counted inclusively; buffers sorted in descending order of size with a stable sort on an array filled from the tail, so for equal sizes the buffer with the LARGER id is placed first;
 each buffer is placed in the first gap (first-fit) among the buffers alive at the same time. Measured arena = head (planner result) + persistent tail (about 10 KB).
-Verified result: for the three-channel standard model, seed 44, 39 of 39 simulated offsets are identical to the memory plan printed by the board (log results_hw/sesi_10nov_rencana_memori_3ch_standar_seed44.log).
+Verified result: for the three-channel standard model, seed 44, 39 of 39 simulated offsets are identical to the memory plan printed by the board (log results_hw/session_10nov_memory_plan_3ch_standard_seed44.log).
 Output: results/final/tflm_planner_simulation.json and a summary on screen.
 Usage (from this folder): python 195_tflm_planner_simulation.py
 """
@@ -42,14 +42,14 @@ def plan(blob, descending_series=True):
     for t, f in first.items():
         d = det[t]; size = (int(np.prod(d['shape'])) * np.dtype(d['dtype']).itemsize + 15) // 16 * 16
         bufs.append(dict(t=t, size=size, f=f, l=last.get(t, f)))
-    bufs.sort(key=lambda b: (-b['size'], -b['t'] if descending_series else b['t'])); ditempatkan = []; overhead = 0
+    bufs.sort(key=lambda b: (-b['size'], -b['t'] if descending_series else b['t'])); placed = []; overhead = 0
     for b in bufs:
-        ov = sorted((p['off'], p['off'] + p['size']) for p in ditempatkan if not (p['l'] < b['f'] or b['l'] < p['f']))
+        ov = sorted((p['off'], p['off'] + p['size']) for p in placed if not (p['l'] < b['f'] or b['l'] < p['f']))
         off = 0
         for s, e in ov:
             if s - off >= b['size']: break
             off = max(off, e)
-        b['off'] = off; ditempatkan.append(b); overhead = max(overhead, off + b['size'])
+        b['off'] = off; placed.append(b); overhead = max(overhead, off + b['size'])
     lower_bound = max(sum(b['size'] for b in bufs if b['f'] <= k <= b['l']) for k in range(len(ops) + 1))
     return len(ops), len(bufs), lower_bound, overhead
 

@@ -21,7 +21,7 @@ os.makedirs(f'models/final_16x8_{VAR}', exist_ok=True)
 def swap_guard(where):
     used = float(subprocess.check_output(['sysctl', '-n', 'vm.swapusage']).decode().split('used =')[1].split('M')[0])
     if used > SWAP_MAX_MB:
-        print(f'[PENJAGA] swap {used:.0f} MB > {SWAP_MAX_MB} MB di {where}; berhenti', flush=True); sys.exit(2)
+        print(f'[GUARD] swap {used:.0f} MB > {SWAP_MAX_MB} MB at {where}; stopping', flush=True); sys.exit(2)
 
 
 stead, sw = D3.load_stead3(); inst, iw = D3.load_instance3(); ethz, ew = D3.load_ethz3(); txz = np.load(os.path.join(C.DATA_DIR, 'txed_enz.npy'), mmap_mode='r')

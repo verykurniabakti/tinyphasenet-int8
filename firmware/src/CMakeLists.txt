@@ -11,5 +11,5 @@ idf_component_register(SRCS ${app_sources})
 # but the "src" component (main.cpp) does NOT -- proven in compile_commands.json
 # main.cpp only gets "-Og". Yet computeLogDensity() = ~92% of the latency per
 # task (313 ms). Force -O2 for all components here; the last flag in
-# command line menang atas -Og bawaan IDF.
+# the command line overrides the default -Og of ESP-IDF.
 target_compile_options(${COMPONENT_LIB} PRIVATE -O2)

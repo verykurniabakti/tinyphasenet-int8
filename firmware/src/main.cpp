@@ -38,7 +38,7 @@ namespace tflite { TFLMRegistration Register_TRANSPOSE_CONV_ACT_FIX(); }
 #include "tinyphasenet_16x8_model.h"
 typedef int16_t q_t;
 static const TfLiteType kQType = kTfLiteInt16;
-static const char* kVariant = "16x8 (aktivasi int16, bobot int8)";
+static const char* kVariant = "16x8 (int16 activations, int8 weights)";
 static const float THRESHOLD = HW_THR_16X8;
 static const float* PY_SCORES = HW_PY_16X8;
 #else
@@ -70,7 +70,7 @@ static float invoke_ms[MEASURE_REPS];
 static float preprocess_ms[MEASURE_REPS];
 static float filter_ms[MEASURE_REPS];
 
-// --- Sampler daya (core 0) ---
+// --- Power sampler (core 0) ---
 enum Phase : int { PHASE_NONE = 0, PHASE_IDLE = 1, PHASE_ACTIVE = 2 };
 static volatile int g_phase = PHASE_NONE;
 static volatile bool g_sampler_run = true;
@@ -176,7 +176,7 @@ void printOutputDiagnostics(int w, float score) {
     if (s < sum_min) sum_min = s;
     if (s > sum_max) sum_max = s;
   }
-  Serial.printf("[DIAG] jendela %d: skor %.6f (Python %.6f) | rata-rata P %.6f S %.6f N %.6f | jumlah softmax [%.4f, %.4f]\n",
+  Serial.printf("[DIAG] window %d: score %.6f (Python %.6f) | mean P %.6f S %.6f N %.6f | softmax sum [%.4f, %.4f]\n",
                 w, score, PY_SCORES[w], mean[0], mean[1], mean[2], sum_min, sum_max);
   Serial.printf("[DIAG] output t=0..3 (raw): %d %d %d | %d %d %d | %d %d %d | %d %d %d\n",
                 o[0], o[1], o[2], o[3], o[4], o[5], o[6], o[7], o[8], o[9], o[10], o[11]);
@@ -206,7 +206,7 @@ void profilingTask(void*) {
     g_phase = PHASE_NONE;
 
     if (st != kTfLiteOk) {
-      Serial.println("[ERROR] Invoke() gagal");
+      Serial.println("[ERROR] Invoke() failed");
       break;
     }
     const float score = maxPScore();
@@ -223,7 +223,7 @@ void profilingTask(void*) {
     const bool pred = score >= THRESHOLD;
     const bool label = HW_LABELS[w] == 1;
 #ifdef PRINT_SCORES
-    if (r < HW_N) Serial.printf("SKOR %d %.6f %.6f %d\n", w, score, PY_SCORES[w], (int)HW_LABELS[w]);
+    if (r < HW_N) Serial.printf("SCORE %d %.6f %.6f %d\n", w, score, PY_SCORES[w], (int)HW_LABELS[w]);
 #endif
     if (r < HW_N) {   // accuracy: one pass over the 100 windows
       if (pred && label) tp++;
@@ -236,7 +236,7 @@ void profilingTask(void*) {
     if (diff > max_abs_diff) max_abs_diff = diff;
     if (pred != (PY_SCORES[w] >= THRESHOLD)) mismatched_decisions++;
 
-    if ((r + 1) % 50 == 0) Serial.printf("[INFO] %d / %d repetisi selesai...\n", r + 1, MEASURE_REPS);
+    if ((r + 1) % 50 == 0) Serial.printf("[INFO] %d / %d repetitions done...\n", r + 1, MEASURE_REPS);
     vTaskDelay(pdMS_TO_TICKS(10));
   }
   g_sampler_run = false;
@@ -250,32 +250,32 @@ void profilingTask(void*) {
   const double active_mW = g_n[PHASE_ACTIVE] ? g_sum_mW[PHASE_ACTIVE] / g_n[PHASE_ACTIVE] : 0.0;
 
   Serial.println("\n=======================================================");
-  Serial.printf(" LAPORAN PROFILING PHASENET-Z v2 (N = %d, %d jendela uji %s)\n", MEASURE_REPS, HW_N, HW_DATASET);
+  Serial.printf(" PROFILING REPORT, TINYPHASENET v2 (N = %d, %d test windows from %s)\n", MEASURE_REPS, HW_N, HW_DATASET);
   Serial.printf(" Varian                         | %s\n", kVariant);
   Serial.println("-------------------------------------------------------");
   Serial.printf(" CPU freq (MHz)                 | %d\n", getCpuFrequencyMhz());
-  Serial.printf(" Ukuran model (byte)            | %u\n", g_model_len);
-  Serial.printf(" Tensor arena terpakai (KB)     | %.3f (dialokasikan %.1f)\n", interpreter->arena_used_bytes() / 1024.0, tensor_arena_size / 1024.0);
-  Serial.printf(" Latensi Invoke (ms)            | %.3f +- %.3f [min %.3f, max %.3f]\n", im, isd, imn, imx);
-  Serial.printf(" Latensi prapemrosesan total (ms)| %.3f +- %.3f (filter dari awal trace + z-score + kuantisasi)\n", pm, psd);
-  Serial.printf(" Latensi bandpass 3072 sampel (ms)| %.3f +- %.3f\n", fm, fsd);
-  Serial.printf(" Daya idle (mW)                 | %.3f  (n = %u sampel)\n", idle_mW, g_n[PHASE_IDLE]);
-  Serial.printf(" Daya selama Invoke (mW)        | %.3f  (n = %u sampel)\n", active_mW, g_n[PHASE_ACTIVE]);
-  Serial.printf(" Energi per inferensi (mJ)      | %.3f\n", active_mW * im / 1000.0);
-  Serial.printf(" Energi di atas idle (mJ)       | %.3f\n", (active_mW - idle_mW) * im / 1000.0);
+  Serial.printf(" Model size (bytes)             | %u\n", g_model_len);
+  Serial.printf(" Tensor arena in use (KB)       | %.3f (allocated %.1f)\n", interpreter->arena_used_bytes() / 1024.0, tensor_arena_size / 1024.0);
+  Serial.printf(" Invoke latency (ms)            | %.3f +- %.3f [min %.3f, max %.3f]\n", im, isd, imn, imx);
+  Serial.printf(" Total preprocessing latency (ms)| %.3f +- %.3f (filter from the start of the trace + z-score + quantization)\n", pm, psd);
+  Serial.printf(" Bandpass latency, 3072 samples (ms)| %.3f +- %.3f\n", fm, fsd);
+  Serial.printf(" Idle power (mW)                | %.3f  (n = %u samples)\n", idle_mW, g_n[PHASE_IDLE]);
+  Serial.printf(" Power during Invoke (mW)       | %.3f  (n = %u samples)\n", active_mW, g_n[PHASE_ACTIVE]);
+  Serial.printf(" Energy per inference (mJ)      | %.3f\n", active_mW * im / 1000.0);
+  Serial.printf(" Energy above idle (mJ)         | %.3f\n", (active_mW - idle_mW) * im / 1000.0);
   Serial.println("-------------------------------------------------------");
-  Serial.printf(" VALIDASI PORT (vs TFLite Python)\n");
-  Serial.printf("   Selisih skor maksimum        : %.6f\n", max_abs_diff);
-  Serial.printf("   Keputusan berbeda            : %d / %d\n", mismatched_decisions, MEASURE_REPS);
+  Serial.printf(" PORT VALIDATION (vs TFLite Python)\n");
+  Serial.printf("   Maximum score difference     : %.6f\n", max_abs_diff);
+  Serial.printf("   Differing decisions          : %d / %d\n", mismatched_decisions, MEASURE_REPS);
   {
     const float prec = tp + fp ? (float)tp / (tp + fp) : 0, rec = tp + fn ? (float)tp / (tp + fn) : 0;
-    Serial.printf(" AKURASI DI PERANGKAT (%d jendela %s, ambang %.4f)\n", HW_N, HW_DATASET, THRESHOLD);
+    Serial.printf(" ACCURACY ON THE DEVICE (%d windows %s, threshold %.4f)\n", HW_N, HW_DATASET, THRESHOLD);
     Serial.printf("   TP %u  TN %u  FP %u  FN %u\n", tp, tn, fp, fn);
     Serial.printf("   Precision %.4f  Recall %.4f  F1 %.4f  FPR %.4f\n", prec, rec,
                   prec + rec > 0 ? 2 * prec * rec / (prec + rec) : 0.0f, tn + fp ? (float)fp / (fp + tn) : 0.0f);
   }
   Serial.println("=======================================================");
-  Serial.println("[INFO] Profiling selesai. Reset board untuk mengulang.");
+  Serial.println("[INFO] Profiling done. Reset the board to repeat.");
   vTaskDelete(NULL);
 }
 
@@ -284,23 +284,23 @@ void setup() {
   Serial.begin(115200);
   unsigned long t = millis();
   while (!Serial && millis() - t < 3000) delay(10);
-  Serial.println("\n[INFO] Inisialisasi Profiling TinyPhaseNet v2...");
+  Serial.println("\n[INFO] Initializing profiling of TinyPhaseNet v2...");
 
   Wire.begin(17, 18);
   Wire.setClock(400000);
   if (!ina219.begin()) {
-    Serial.println("[ERROR] INA219 tidak ditemukan! Cek kabel I2C.");
+    Serial.println("[ERROR] INA219 not found! Check the I2C wiring.");
     while (1) delay(10);
   }
 
   tflite_model = tflite::GetModel(g_model);
   if (tflite_model->version() != TFLITE_SCHEMA_VERSION) {
-    Serial.println("[ERROR] Versi skema model tidak cocok.");
+    Serial.println("[ERROR] Model schema version mismatch.");
     while (1) delay(10);
   }
 
   // Ops used by TinyPhaseNet after the TFLite conversion (SeparableConv1D -> DepthwiseConv2D +
-  // Conv2D, Conv1DTranspose -> TransposeConv, plus Reshape/Concatenation/Softmax). Varian
+  // Conv2D, Conv1DTranspose -> TransposeConv, plus Reshape/Concatenation/Softmax). The variant
   // 16x8 also uses QUANTIZE (3x) to align the int16 scales inside the graph.
   static tflite::MicroMutableOpResolver<13> resolver;
   resolver.AddQuantize();
@@ -331,20 +331,20 @@ void setup() {
   tensor_arena = (uint8_t*)heap_caps_aligned_alloc(16, tensor_arena_size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
 #endif
   if (tensor_arena == nullptr) {
-    Serial.println("[ERROR] Gagal alokasi tensor arena.");
+    Serial.println("[ERROR] Tensor arena allocation failed.");
     while (1) delay(10);
   }
   static tflite::MicroInterpreter static_interpreter(tflite_model, resolver, tensor_arena, tensor_arena_size);
   interpreter = &static_interpreter;
   if (interpreter->AllocateTensors() != kTfLiteOk) {
-    Serial.println("[ERROR] AllocateTensors() gagal.");
+    Serial.println("[ERROR] AllocateTensors() failed.");
     while (1) delay(10);
   }
   model_input = interpreter->input(0);
   model_output = interpreter->output(0);
   if (model_input->type != kQType || model_output->type != kQType ||
       model_input->bytes != HW_WINDOW * sizeof(q_t)) {
-    Serial.println("[ERROR] Tipe/ukuran tensor model tidak sesuai varian build.");
+    Serial.println("[ERROR] Model tensor type/size does not match the build variant.");
     while (1) delay(10);
   }
   Serial.printf("[INFO] Input scale/zp: %f / %d, output scale/zp: %f / %d\n",
@@ -353,7 +353,7 @@ void setup() {
 
   if (xTaskCreatePinnedToCore(powerSamplerTask, "PowerSampler", 4096, NULL, 2, NULL, 0) != pdPASS ||
       xTaskCreatePinnedToCore(profilingTask, "Profiling", 16384, NULL, 1, NULL, 1) != pdPASS) {
-    Serial.println("[ERROR] Gagal membuat task (heap tidak cukup).");
+    Serial.println("[ERROR] Failed to create the task (not enough heap).");
     while (1) delay(10);
   }
 }

@@ -4,11 +4,12 @@
 
 Additional experiments. Earlier results are unchanged.
 
-- **Kernel ladder and unmodified library kernel.** `firmware/src/transpose_conv_act_fix.cc` has the intermediate versions (`-DTCONV_VARIANT`); `-DTCONV_STOCK` builds the unmodified library kernel. Host test `firmware/host_kernel_test/run_variants.sh`. Device logs in `firmware/results_hw/sesi_25des_ina226/` (25 and 26 Dec 2026; see its `README.txt`).
+- **Kernel ladder and unmodified library kernel.** `firmware/src/transpose_conv_act_fix.cc` has the intermediate versions (`-DTCONV_VARIANT`); `-DTCONV_STOCK` builds the unmodified library kernel. Host test `firmware/host_kernel_test/run_variants.sh`. Device logs in `firmware/results_hw/session_25dec_ina226/` (25 and 26 Dec 2026; see its `README.txt`).
 - **INA226 sensor** (`-DINA226_SENSOR`, `firmware/src/ina226_min.h`), used for the kernel session and the XiaoNet comparison. The device table of 1.0.x was measured with the INA219; energies of the two sensors are not mixed.
-- **XiaoNet comparison** (re-implementation, seed 42): `scripts/xiaonet/`, `models/xiaonet/`, `results/xiaonet/`, `firmware/src/main_xiaonet.cpp`, environments `xiaonet_*`, logs in `firmware/results_hw/session_26des_xiaonet/`.
+- **XiaoNet comparison** (re-implementation, seed 42): `scripts/xiaonet/`, `models/xiaonet/`, `results/xiaonet/`, `firmware/src/main_xiaonet.cpp`, environments `xiaonet_*`, logs in `firmware/results_hw/session_26dec_xiaonet/`.
 - **Remedies for the 8/8 loss** (percentile calibration, activation equalization, quantization-aware training): `quantization_study/` with its result files.
 - **Summary scripts** `scripts/analysis/264_`, `266_`, `274_`, `275_` (output in `_out/`, not committed) and `results/kernel_ladder.csv`.
+- **English throughout.** Firmware comments and serial messages were translated; the summary scripts read both the earlier (Indonesian) and the new labels. The raw logs are unchanged. File names with Indonesian or Portuguese words were renamed: `sesi_` to `session_`, `padrao` to `standard`, `baru` to `new`, `cepat` to `fast`, `gagal` to `failed`, `profil` to `profile`, `optimasi` to `optimized`, `referensi` to `reference`, `bawaan` to `default`, `rencana_memori` to `memory_plan`, `pustaka` to `library`, `awal`/`akhir` to `start`/`end`, `des` to `dec`, `ringkas` to `short`, `konversi` to `convert`. The modes of `271_quantize_xiaonet_int8.py` are now `convert`, `shorten`, `score` and `metrics`. Paths above are given with their new names.
 
 ## 1.0.4 (23 Dec 2026)
 

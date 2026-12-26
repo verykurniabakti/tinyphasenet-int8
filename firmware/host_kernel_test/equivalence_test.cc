@@ -1,4 +1,4 @@
-// Uji ekuivalensi di komputer: kernel TRANSPOSE_CONV pengganti (pola gather, src/transpose_conv_act_fix.cc) terhadap kernel acuan
+// Equivalence test on a computer: replacement TRANSPOSE_CONV kernel (gather order, src/transpose_conv_act_fix.cc) against the reference kernel
 // runtime (reference_ops and reference_integer_ops from esp-tflite-micro) on random tensors, for Float32, INT8, and 16x8.
 // The replacement kernel is included directly from its source file (#include) so that the tested function is exactly the one that runs on the board.
 // Build and run: see host_kernel_test/run.sh
@@ -13,8 +13,8 @@
 
 using namespace tflite;
 
-// Sensitivity check of this test itself: with -DMUTASI the padding of the replacement kernel is deliberately shifted by one, so the test MUST report a difference.
-#ifdef MUTASI
+// Sensitivity check of this test itself: with -DMUTATION the padding of the replacement kernel is deliberately shifted by one, so the test MUST report a difference.
+#ifdef MUTATION
 #define PERTURB(p) (p).padding_values.width += 1
 #else
 #define PERTURB(p) ((void)0)
@@ -98,7 +98,7 @@ int main() {
     }
   }
   const char* nm[3] = {"Float32", "INT8", "16x8"};
-  for (int t = 0; t < 3; ++t) std::printf("%-8s kasus: %ld  keluaran berbeda: %ld\n", nm[t], tested[t], differ[t]);
-  std::printf("Float32 selisih mutlak maksimum: %.3g\n", maxdiff_f);
+  for (int t = 0; t < 3; ++t) std::printf("%-8s cases: %ld  differing outputs: %ld\n", nm[t], tested[t], differ[t]);
+  std::printf("Float32 maximum absolute difference: %.3g\n", maxdiff_f);
   return (differ[0] + differ[1] + differ[2]) ? 1 : 0;
 }

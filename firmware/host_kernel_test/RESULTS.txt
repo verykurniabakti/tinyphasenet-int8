@@ -12,7 +12,7 @@ INT8: random input and output offsets, random per-channel multiplier and shift, 
 3) -O2 with the compiler's default floating-point contraction (FMA allowed): Float32 20,180 of 25,600 differ (maximum absolute difference 9.16e-05); INT8 0; 16x8 0.
    Integer addition is exact, so INT8 and 16x8 are bit-identical. In Float32 the order of summation is the same, but the compiler may fuse multiply-add
    differently in the two functions, so bit-identity depends on the compiler and its options.
-4) Sensitivity test (-DMUTASI, replacement padding shifted by one): Float32 25,590, INT8 18,054, 16x8 10,313 of 25,600 differ, so this test is able to detect errors.
+4) Sensitivity test (-DMUTATION, replacement padding shifted by one): Float32 25,590, INT8 18,054, 16x8 10,313 of 25,600 differ, so this test is able to detect errors.
 
 Test of the kernel variants V1, V2 and V3 against the reference kernel (25 Dec 2026), variants_test.cc, run with run_variants.sh
 V1 = scatter order of the reference, no Offset() calls, accumulation in memory (output tensor in Float32, scratch buffer when quantized), second pass for bias and activation.
@@ -20,6 +20,6 @@ V2 = gather order of the replacement, accumulation in memory through a volatile 
 Machine: arm64, Apple clang version 21.0.0 (clang-2100.5.3.3). Reference and cases as above (25,600 per format).
 1) -O2 -ffp-contract=off: Float32, INT8 and 16x8: 0 of 25,600 differ for each of V1, V2 and V3.
 2) -O1 -fsanitize=address,undefined: same result, no sanitizer report.
-3) Sensitivity test (EXTRA=-DMUTASI, padding of V1 and V2 shifted by one): V1 and V2 differ in 25,585 (Float32), 18,024 (INT8) and 10,346 (16x8) of 25,600 cases; V3 stays at 0, since the shift is not applied to it.
+3) Sensitivity test (EXTRA=-DMUTATION, padding of V1 and V2 shifted by one): V1 and V2 differ in 25,585 (Float32), 18,024 (INT8) and 10,346 (16x8) of 25,600 cases; V3 stays at 0, since the shift is not applied to it.
 4) Compile check with the Xtensa ESP32-S3 compiler of the firmware toolchain (xtensa-esp32s3-elf-g++ 8.4.0, -std=gnu++11, -Wall, -fsyntax-only): src/transpose_conv_act_fix.cc compiles without warnings or errors with -DTCONV_VARIANT=1, 2 and 3, each with and without -DTCONV_REF.
 Not tested here: speed on the board.

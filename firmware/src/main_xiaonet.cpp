@@ -26,12 +26,12 @@
 #include "xiaonet_fp32_model.h"
 #include "hw_eval_xiaonet_fp32.h"
 #define QOUT_NAME "float32"
-#define VARIAN_NAME "Float32"
+#define VARIANT_NAME "Float32"
 #else
 #include "xiaonet_int8_model.h"
 #include "hw_eval_xiaonet_int8.h"
 #define QOUT_NAME "int8"
-#define VARIAN_NAME "INT8 penuh"
+#define VARIANT_NAME "INT8 penuh"
 #endif
 
 static Ina226Min ina;
@@ -108,7 +108,7 @@ float maxScore() {
 }
 
 void profilingTask(void*) {
-  Serial.println("[TASK] Memulai rangkaian profiling XiaoNet...");
+  Serial.println("[TASK] Starting the profiling sequence for XiaoNet...");
 
   if (g_has_ina) {
     g_phase = PHASE_IDLE;
@@ -120,7 +120,7 @@ void profilingTask(void*) {
   float max_abs_diff = 0.0f;
   int mismatched_decisions = 0;
 
-  Serial.println("[INFO] Menjalankan pemanasan & iterasi pengukuran...");
+  Serial.println("[INFO] Running warm-up and measurement iterations...");
   for (int r = -WARMUP_REPS; r < MEASURE_REPS; r++) {
     const int w = (r + WARMUP_REPS) % XN_N;
 
@@ -138,7 +138,7 @@ void profilingTask(void*) {
     if (r >= 0 && g_has_ina) g_phase = PHASE_NONE;
 
     if (st != kTfLiteOk) {
-      Serial.println("[ERROR] interpreter->Invoke() gagal!");
+      Serial.println("[ERROR] interpreter->Invoke() failed!");
       break;
     }
 
@@ -159,11 +159,11 @@ void profilingTask(void*) {
       if (pred != (XN_PY[w] >= XN_THR)) mismatched_decisions++;
 
       if ((r + 1) % 10 == 0 || r == 0) {
-        Serial.printf("[PROG] Repetisi %2d/%2d: Latensi = %7.2f ms | Skor = %.5f (Py = %.5f, selisih = %.6f)\n",
+        Serial.printf("[PROG] Repetition %2d/%2d: latency = %7.2f ms | score = %.5f (Py = %.5f, difference = %.6f)\n",
                       r + 1, MEASURE_REPS, elapsed_ms, score, XN_PY[w], diff);
       }
     } else {
-      Serial.printf("[WARM] Warmup %d: Latensi = %7.2f ms | Skor = %.5f (Py = %.5f)\n",
+      Serial.printf("[WARM] Warmup %d: latency = %7.2f ms | score = %.5f (Py = %.5f)\n",
                     r + WARMUP_REPS + 1, elapsed_ms, score, XN_PY[w]);
     }
     vTaskDelay(pdMS_TO_TICKS(10));
@@ -178,43 +178,43 @@ void profilingTask(void*) {
   const double active_mW = (g_has_ina && g_n[PHASE_ACTIVE]) ? g_sum_mW[PHASE_ACTIVE] / g_n[PHASE_ACTIVE] : 0.0;
 
   Serial.println("\n=======================================================");
-  Serial.printf(" HASIL PENGUKURAN EMPIRIS XIAONET (" VARIAN_NAME ")\n");
-  Serial.printf(" Model                          | XiaoNet (seed 42, 20.208 parameter)\n");
+  Serial.printf(" MEASUREMENT RESULTS, XIAONET (" VARIANT_NAME ")\n");
+  Serial.printf(" Model                          | XiaoNet (seed 42, 20,208 parameters)\n");
   Serial.printf(" Input Tensor                   | [1, %d, %d] (" QOUT_NAME ")\n", XN_WINDOW, XN_CH);
   Serial.printf(" Output Tensor                  | [1, %d, 1] (" QOUT_NAME ")\n", XN_WINDOW);
   Serial.println("-------------------------------------------------------");
   Serial.printf(" CPU Frequency                  | %d MHz\n", getCpuFrequencyMhz());
-  Serial.printf(" Ukuran Bobot Model (Flash)     | %u byte (%.2f KB)\n", g_model_xiaonet_len, g_model_xiaonet_len / 1024.0);
-  Serial.printf(" Lokasi Tensor Arena            | %s\n", arena_location);
-  Serial.printf(" Tensor Arena Digunakan         | %.2f KB (dari alokasi %.2f KB)\n",
+  Serial.printf(" Model size (flash)             | %u bytes (%.2f KB)\n", g_model_xiaonet_len, g_model_xiaonet_len / 1024.0);
+  Serial.printf(" Tensor arena location          | %s\n", arena_location);
+  Serial.printf(" Tensor arena used              | %.2f KB (of %.2f KB allocated)\n",
                 interpreter->arena_used_bytes() / 1024.0, tensor_arena_size / 1024.0);
   Serial.println("-------------------------------------------------------");
-  Serial.printf(" Latensi Invoke (Mean +- Std)   | %.2f +- %.2f ms\n", im, isd);
-  Serial.printf(" Latensi Invoke (Median)        | %.2f ms\n", imed);
-  Serial.printf(" Latensi Invoke (Min - Max)     | %.2f - %.2f ms\n", imn, imx);
+  Serial.printf(" Invoke latency (Mean +- Std)   | %.2f +- %.2f ms\n", im, isd);
+  Serial.printf(" Invoke latency (Median)        | %.2f ms\n", imed);
+  Serial.printf(" Invoke latency (Min - Max)     | %.2f - %.2f ms\n", imn, imx);
   if (g_has_ina) {
-    Serial.printf(" Daya Idle                      | %.2f mW\n", idle_mW);
-    Serial.printf(" Daya Aktif (saat Invoke)       | %.2f mW\n", active_mW);
-    Serial.printf(" Energi per Inferensi           | %.2f mJ\n", active_mW * im / 1000.0);
-    Serial.printf(" Energi Bersih di atas Idle     | %.2f mJ\n", (active_mW - idle_mW) * im / 1000.0);
-    Serial.printf(" Sampel daya (idle / aktif)     | %u / %u (gagal baca: %u)\n", g_n[PHASE_IDLE], g_n[PHASE_ACTIVE], ina.failures());
+    Serial.printf(" Idle power                     | %.2f mW\n", idle_mW);
+    Serial.printf(" Active power (during Invoke)   | %.2f mW\n", active_mW);
+    Serial.printf(" Energy per inference           | %.2f mJ\n", active_mW * im / 1000.0);
+    Serial.printf(" Net energy above idle          | %.2f mJ\n", (active_mW - idle_mW) * im / 1000.0);
+    Serial.printf(" Power samples (idle / active)  | %u / %u (failed reads: %u)\n", g_n[PHASE_IDLE], g_n[PHASE_ACTIVE], ina.failures());
   } else {
-    Serial.printf(" Daya & Energi                  | [INA226 tidak tersambung]\n");
+    Serial.printf(" Power and energy               | [INA226 not connected]\n");
   }
   Serial.println("-------------------------------------------------------");
-  Serial.printf(" VALIDASI PORT vs TFLITE PYTHON (N = %d jendela):\n", XN_N);
-  Serial.printf("   Selisih Skor Maksimum        | %.6f\n", max_abs_diff);
-  Serial.printf("   Kesesuaian Keputusan         | %d / %d (%.1f%%)\n",
+  Serial.printf(" PORT VALIDATION vs TFLITE PYTHON (N = %d windows):\n", XN_N);
+  Serial.printf("   Maximum score difference     | %.6f\n", max_abs_diff);
+  Serial.printf("   Decision agreement           | %d / %d (%.1f%%)\n",
                 MEASURE_REPS - mismatched_decisions, MEASURE_REPS,
                 100.0f * (MEASURE_REPS - mismatched_decisions) / (float)MEASURE_REPS);
   float prec = (tp + fp > 0) ? (float)tp / (tp + fp) : 0;
   float rec = (tp + fn > 0) ? (float)tp / (tp + fn) : 0;
   float f1 = (prec + rec > 0) ? 2 * prec * rec / (prec + rec) : 0;
-  Serial.printf(" AKURASI DETEKSI (%d jendela STEAD, ambang %.4f):\n", XN_N, XN_THR);
+  Serial.printf(" DETECTION ACCURACY (%d STEAD windows, threshold %.4f):\n", XN_N, XN_THR);
   Serial.printf("   TP: %u | TN: %u | FP: %u | FN: %u\n", tp, tn, fp, fn);
   Serial.printf("   Precision: %.4f | Recall: %.4f | F1-Score: %.4f\n", prec, rec, f1);
   Serial.println("=======================================================");
-  Serial.println("[INFO] Benchmark selesai. Sistem siap.");
+  Serial.println("[INFO] Benchmark done. System ready.");
   vTaskDelete(NULL);
 }
 
@@ -225,25 +225,25 @@ void setup() {
   while (!Serial && millis() - t < 3000) delay(10);
 
   Serial.println("\n\n=======================================================");
-  Serial.println("   BENCHMARK XIAONET PADA ESP32-S3");
+  Serial.println("   BENCHMARK XIAONET ON ESP32-S3");
   Serial.println("=======================================================");
 
   Wire.begin(17, 18);
   Wire.setClock(400000);
   if (ina.begin()) {
     g_has_ina = true;
-    Serial.println("[INFO] Sensor INA226 terdeteksi di I2C (17/18). Telemetri daya AKTIF.");
+    Serial.println("[INFO] Sensor INA226 detected on I2C (17/18). Power telemetry ON.");
   } else {
     g_has_ina = false;
-    Serial.println("[INFO] INA226 tidak terdeteksi. Melanjutkan benchmark latensi murni.");
+    Serial.println("[INFO] INA226 not detected. Continuing with the latency-only benchmark.");
   }
 
   tflite_model = tflite::GetModel(g_model_xiaonet);
   if (tflite_model->version() != TFLITE_SCHEMA_VERSION) {
-    Serial.println("[ERROR] Versi skema TFLite model tidak cocok!");
+    Serial.println("[ERROR] TFLite model schema version mismatch!");
     while (1) delay(100);
   }
-  Serial.println("[INFO] Skema TFLite valid.");
+  Serial.println("[INFO] TFLite schema is valid.");
 
   static tflite::MicroMutableOpResolver<7> resolver;
   resolver.AddConv2D();
@@ -256,8 +256,8 @@ void setup() {
 
   size_t free_internal = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   size_t free_spiram = heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-  Serial.printf("[MEM] Blok terbesar Internal SRAM : %u byte (%.2f KB)\n", free_internal, free_internal / 1024.0);
-  Serial.printf("[MEM] Blok terbesar SPIRAM (PSRAM): %u byte (%.2f KB)\n", free_spiram, free_spiram / 1024.0);
+  Serial.printf("[MEM] Largest internal SRAM block : %u bytes (%.2f KB)\n", free_internal, free_internal / 1024.0);
+  Serial.printf("[MEM] Largest SPIRAM (PSRAM) block: %u bytes (%.2f KB)\n", free_spiram, free_spiram / 1024.0);
 
 #ifdef ARENA_INTERNAL
   constexpr bool kForceInternal = true;
@@ -268,28 +268,28 @@ void setup() {
     tensor_arena_size = 1024 * 1024;
     tensor_arena = (uint8_t*)heap_caps_aligned_alloc(16, tensor_arena_size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     arena_location = "SPIRAM (PSRAM 8MB, Octal-SPI @ 80MHz)";
-    Serial.println("[MEM] Mengalokasikan 1024 KB Tensor Arena di SPIRAM (PSRAM).");
+    Serial.println("[MEM] Allocating a 1024 KB tensor arena in SPIRAM (PSRAM).");
   } else {
     constexpr size_t kHeapReserve = 32 * 1024;
     tensor_arena_size = (free_internal > kHeapReserve) ? (free_internal - kHeapReserve) & ~(size_t)15 : 0;
     tensor_arena = (uint8_t*)heap_caps_aligned_alloc(16, tensor_arena_size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
     arena_location = "Internal SRAM";
-    Serial.printf("[MEM] Mengalokasikan %.2f KB Tensor Arena di Internal SRAM.\n", tensor_arena_size / 1024.0);
+    Serial.printf("[MEM] Allocating a %.2f KB tensor arena in internal SRAM.\n", tensor_arena_size / 1024.0);
   }
   if (tensor_arena == nullptr) {
-    Serial.println("[ERROR] Gagal alokasi tensor arena!");
+    Serial.println("[ERROR] Tensor arena allocation failed!");
     while (1) delay(100);
   }
 
   static tflite::MicroInterpreter static_interpreter(tflite_model, resolver, tensor_arena, tensor_arena_size);
   interpreter = &static_interpreter;
 
-  Serial.println("[INFO] Memanggil interpreter->AllocateTensors()...");
+  Serial.println("[INFO] Calling interpreter->AllocateTensors()...");
   if (interpreter->AllocateTensors() != kTfLiteOk) {
-    Serial.println("[ERROR] AllocateTensors() GAGAL. Periksa ukuran arena dan operator yang terdaftar.");
+    Serial.println("[ERROR] AllocateTensors() FAILED. Check the arena size and the registered operators.");
     while (1) delay(100);
   }
-  Serial.printf("[MEM] AllocateTensors() SUKSES! Tensor arena terpakai: %u byte (%.2f KB)\n",
+  Serial.printf("[MEM] AllocateTensors() OK. Tensor arena in use: %u bytes (%.2f KB)\n",
                 (unsigned)interpreter->arena_used_bytes(), interpreter->arena_used_bytes() / 1024.0);
 
   model_input = interpreter->input(0);
